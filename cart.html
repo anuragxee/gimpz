@@ -308,8 +308,6 @@ let currentUser = null;
 let cartItems = [];
 let productsMap = {};
 
-/* Read cart from localStorage in flexible format:
-   Supports: [{id, qty/quantity}] OR { "<id>": qty } OR [{product_id, quantity}] */
 function readCartRaw() {
   const raw = localStorage.getItem('gimpz_cart') || localStorage.getItem('cart');
   if (!raw) return [];
@@ -511,6 +509,7 @@ $('placeOrderBtn').addEventListener('click', async () => {
       subtotal: subtotal,
       shipping: shipping,
       total: total,
+      customer_name: full_name,
       full_name: full_name,
       phone: phone,
       address: address,
@@ -533,7 +532,7 @@ $('placeOrderBtn').addEventListener('click', async () => {
     const createdOrder = Array.isArray(orderRows) ? orderRows[0] : orderRows;
     if (!createdOrder || !createdOrder.id) throw new Error('No order ID returned');
 
-    // 2. Insert order_items
+    // 2. Insert order_items (includes both price and price_at_time)
     const itemPayloads = cartItems.map(item => {
       const p = productsMap[item.id] || {};
       const price = Number(p.price || p.sale_price || 0);
@@ -544,6 +543,7 @@ $('placeOrderBtn').addEventListener('click', async () => {
         product_brand: p.brand || null,
         image_folder: p.image_folder || null,
         price: price,
+        price_at_time: price,
         quantity: item.qty,
         line_total: price * item.qty
       };
