@@ -1,1 +1,54 @@
 
+name: Set Firebase Auth Claims
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  set-claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Firebase Admin SDK
+        run: npm install firebase-admin
+
+      - name: Set role=authenticated claim for all users
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          node - <<'EOF'
+          const admin = require('firebase-admin');
+          const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+
+          admin.initializeApp({
+            credential: admin.credential.cert(serviceAccount)
+          });
+
+          (async () => {
+            try {
+              let nextPageToken;
+              let total = 0;
+              do {
+                const result = await admin.auth().listUsers(1000, nextPageToken);
+                for (const user of result.users) {
+                  await admin.auth().setCustomUserClaims(user.uid, { role: 'authenticated' });
+                  console.log('Role set for:', user.email || user.uid);
+                  total++;
+                }
+                nextPageToken = result.pageToken;
+              } while (nextPageToken);
+              console.log('DONE. Updated ' + total + ' users.');
+            } catch (err) {
+              console.error('ERROR:', err);
+              process.exit(1);
+            }
+          })();
+          EOF
