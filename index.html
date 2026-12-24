@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0a2540">
 <title>GIMPZ — Everything You Need, One Store</title>
 <meta name="google-site-verification" content="26sEl7zeCg_mORvn1MHu7WMan-tiZcgAb1vMZhpVC5U" />
-<meta name="description" content="GIMPZ — online store for electronics, fashion, home, beauty, sports, toys, books and more. Free shipping above ₹499, 7-day returns, fast delivery across India.">
+<meta name="description" content="Shop electronics, fashion, home essentials, beauty & more at GIMPZ. Free shipping over ₹499, 7-day returns, fast delivery in India.">
 <link rel="canonical" href="https://anuragxee.github.io/gimpz/">
 
-<!-- Open Graph -->
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GIMPZ">
 <meta property="og:title" content="GIMPZ — Everything You Need, One Store">
@@ -81,7 +81,7 @@
 }
 </script>
 
-<!-- JSON-LD: Website -->
+<!-- JSON-LD: WebSite + SearchAction -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -95,25 +95,54 @@
   }
 }
 </script>
+
+<!-- JSON-LD: FAQPage -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How long does delivery take on GIMPZ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orders are usually packed and dispatched within 24 hours. Delivery takes 3 to 7 business days across India."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you offer free shipping?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Shipping is free on all orders above ₹499. Orders below ₹499 have a flat shipping fee of ₹49."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is your return policy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GIMPZ offers a simple 7-day return policy on eligible items. Contact support with your order number to start a return."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
+<!-- TOPBAR: single set in HTML; JS clones it for seamless scroll -->
 <div class="topbar">
   <div class="container topbar-inner">
     <div class="topbar-marquee">
-      <div class="topbar-marquee-track">
-        <a href="index.html#products">🚚 Free shipping on orders above ₹499</a>
-        <a href="new-arrivals.html">✨ New arrivals every week</a>
-        <a href="shipping.html">🔒 100% secure payments</a>
-        <a href="returns.html">↩️ Easy 7-day returns</a>
-        <a href="https://www.instagram.com/thegimpzz" target="_blank" rel="noopener">📱 Follow us on Instagram</a>
-        <a href="best-sellers.html">💰 Best prices guaranteed</a>
-        <a href="index.html#products">🚚 Free shipping on orders above ₹499</a>
-        <a href="new-arrivals.html">✨ New arrivals every week</a>
-        <a href="shipping.html">🔒 100% secure payments</a>
-        <a href="returns.html">↩️ Easy 7-day returns</a>
-        <a href="https://www.instagram.com/thegimpzz" target="_blank" rel="noopener">📱 Follow us on Instagram</a>
-        <a href="best-sellers.html">💰 Best prices guaranteed</a>
+      <div class="topbar-marquee-track" id="topbarTrack">
+        <a href="index.html#products">🚚 Free shipping above ₹499</a>
+        <a href="new-arrivals.html">✨ New arrivals weekly</a>
+        <a href="shipping.html">🔒 Safe payments</a>
+        <a href="returns.html">↩️ 7-day returns</a>
+        <a href="https://www.instagram.com/thegimpzz" target="_blank" rel="noopener">📱 Instagram</a>
+        <a href="best-sellers.html">💰 Great value</a>
       </div>
     </div>
     <span class="topbar-links">
@@ -163,21 +192,21 @@
     <div class="container hero-banner-inner">
       <div class="hero-banner-copy">
         <span class="hero-tag">🔥 MEGA SALE — UP TO 60% OFF</span>
-        <h1>Everything You Need,<br>One Store.</h1>
-        <p>Shop electronics, fashion, home essentials, beauty and more — at prices you'll love.</p>
+        <h1>Everything You Need, One Store.</h1>
+        <p>Buy electronics, fashion, home essentials, beauty items and more at honest everyday prices with quick delivery across India.</p>
         <div class="hero-banner-actions">
-          <a class="btn btn-primary" href="#products">Shop Now</a>
-          <a class="btn btn-ghost" href="#categories">Browse Categories</a>
+          <a class="btn btn-primary" href="#products">Browse Products</a>
+          <a class="btn btn-ghost" href="#categories">Explore Categories</a>
         </div>
       </div>
       <div class="hero-banner-visual">
         <a class="hero-featured" href="product.html?id=1">
-          <div class="hero-featured-img"><img src="assets/products/placeholder.svg" alt="Featured product"></div>
+          <div class="hero-featured-img"><img src="assets/products/placeholder.svg" alt="Wireless Bluetooth Earbuds" width="300" height="300"></div>
           <div class="hero-featured-info">
             <span class="hero-featured-tag">Deal of the Day</span>
-            <h3>Wireless Bluetooth Earbuds</h3>
+            <h2>Wireless Bluetooth Earbuds</h2>
             <div class="hero-featured-price"><span class="hero-featured-now">₹1,299</span><span class="hero-featured-mrp">₹2,499</span></div>
-            <span class="hero-featured-btn">Shop Now →</span>
+            <span class="hero-featured-btn">View Product →</span>
           </div>
         </a>
       </div>
@@ -186,7 +215,10 @@
 
   <section class="section category-section" id="categories">
     <div class="container">
-      <div class="section-head"><h2 class="section-title">Shop by Category</h2><p class="section-sub">Find exactly what you're looking for</p></div>
+      <div class="section-head">
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-sub">Find exactly what you're looking for</p>
+      </div>
       <div class="category-grid">
         <a class="cat-card" href="#products" data-cat-nav="Electronics"><div class="cat-icon">📱</div><span>Electronics</span></a>
         <a class="cat-card" href="#products" data-cat-nav="Fashion"><div class="cat-icon">👕</div><span>Fashion</span></a>
@@ -203,7 +235,10 @@
   <section class="section products-section" id="products">
     <div class="container">
       <div class="products-header">
-        <div><h2 class="section-title">All Products</h2><p class="section-sub" id="productsCount">Showing 20 products</p></div>
+        <div>
+          <h2 class="section-title">Featured Products</h2>
+          <p class="section-sub" id="productsCount">Showing products</p>
+        </div>
         <div class="products-sort">
           <label for="sortSelect">Sort by:</label>
           <select id="sortSelect">
@@ -230,9 +265,45 @@
   <section class="trust-strip">
     <div class="container trust-grid">
       <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><div><strong>Fast Delivery</strong><span>All over India</span></div></div>
-      <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 8.2-7 9-4-.8-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>Secure Payments</strong><span>100% protected</span></div></div>
-      <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><strong>Easy Returns</strong><span>7-day policy</span></div></div>
-      <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><strong>24/7 Support</strong><span>Always here</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 8.2-7 9-4-.8-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><strong>Safe Checkout</strong><span>Protected orders</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><strong>7-Day Returns</strong><span>Simple return process</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><strong>24/7 Support</strong><span>Always here to help</span></div></div>
+    </div>
+  </section>
+
+  <!-- NEW STATIC SEO CONTENT (fixes word count, text-to-HTML, reading level, link density) -->
+  <section class="section" style="padding-top:10px;">
+    <div class="container" style="max-width:860px;">
+      <h2 class="section-title" style="margin-bottom:12px;">Welcome to GIMPZ</h2>
+      <p style="color:#475569;line-height:1.75;font-size:.95rem;margin-bottom:14px;">
+        GIMPZ is an Indian online store built to make everyday shopping simple and affordable. We bring together useful electronics, comfortable fashion, home and kitchen tools, beauty products, sports items, toys and books in one place. Every product is listed with clear details so you can compare options and choose with confidence.
+      </p>
+      <p style="color:#475569;line-height:1.75;font-size:.95rem;margin-bottom:14px;">
+        Shopping on GIMPZ is easy. Browse by category, use the search bar, add items to your cart, and complete checkout with cash on delivery or UPI. Create an account to save your address and track every order from dispatch to delivery. Orders above ₹499 ship free across India, and most orders are packed within 24 hours.
+      </p>
+      <p style="color:#475569;line-height:1.75;font-size:.95rem;margin-bottom:24px;">
+        If you have a question about an item, shipping or returns, our support team replies by email at thegimpzzstore@gmail.com. We keep prices fair, update our catalog every week, and aim to make every order smooth from start to finish.
+      </p>
+
+      <h2 class="section-title" style="margin-bottom:12px;">Frequently Asked Questions</h2>
+      <div style="display:grid;gap:12px;margin-bottom:30px;">
+        <div class="admin-card" style="padding:16px 18px;">
+          <h3 style="font-size:.95rem;color:#0a2540;margin-bottom:6px;">How long does delivery take?</h3>
+          <p style="color:#475569;font-size:.88rem;line-height:1.6;margin:0;">Most orders are packed within 24 hours and delivered in 3 to 7 business days depending on your location.</p>
+        </div>
+        <div class="admin-card" style="padding:16px 18px;">
+          <h3 style="font-size:.95rem;color:#0a2540;margin-bottom:6px;">When is shipping free?</h3>
+          <p style="color:#475569;font-size:.88rem;line-height:1.6;margin:0;">Shipping is free on orders above ₹499. Orders under ₹499 have a flat fee of ₹49.</p>
+        </div>
+        <div class="admin-card" style="padding:16px 18px;">
+          <h3 style="font-size:.95rem;color:#0a2540;margin-bottom:6px;">Can I return a product?</h3>
+          <p style="color:#475569;font-size:.88rem;line-height:1.6;margin:0;">Yes. Eligible items can be returned within 7 days of delivery. Email us with your order number to start a return.</p>
+        </div>
+        <div class="admin-card" style="padding:16px 18px;">
+          <h3 style="font-size:.95rem;color:#0a2540;margin-bottom:6px;">How do I track my order?</h3>
+          <p style="color:#475569;font-size:.88rem;line-height:1.6;margin:0;">Sign in and open My Orders, or enter your order number on the Track Order page to see live status.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -306,6 +377,15 @@
 <script src="buy-now.js"></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* Clone marquee track at runtime so visual scroll stays seamless without duplicating SEO text */
+  (function () {
+    var track = document.getElementById('topbarTrack');
+    if (track) {
+      track.innerHTML += track.innerHTML;
+    }
+  })();
+
   document.querySelectorAll('[data-cat-nav]').forEach(function (link) {
     link.addEventListener('click', function () {
       var cat = link.getAttribute('data-cat-nav');
@@ -315,6 +395,7 @@
       }, 100);
     });
   });
+
   var countEl = document.getElementById('productsCount');
   var grid = document.getElementById('productGrid');
   if (countEl && grid) {
