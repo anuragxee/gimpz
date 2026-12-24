@@ -78,6 +78,87 @@
     font-size:1.15rem;font-weight:800;color:#0a2540;
     border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px;
   }
+
+  /* Saved Addresses UI */
+  .saved-addr-wrap{
+    margin-bottom:18px;
+    padding-bottom:16px;
+    border-bottom:1px solid #f1f5f9;
+  }
+  .saved-addr-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px;flex-wrap:wrap;gap:8px;
+  }
+  .saved-addr-head span{
+    font-size:.84rem;font-weight:700;color:#0a2540;
+  }
+  .saved-addr-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:10px;
+  }
+  .saved-addr-card{
+    border:1.5px solid #e2e8f0;
+    background:#fbfcfe;
+    border-radius:10px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:.18s;
+    font-size:.82rem;
+    color:#475569;
+    line-height:1.45;
+  }
+  .saved-addr-card:hover{
+    border-color:#93c5fd;
+    background:#fff;
+  }
+  .saved-addr-card.active{
+    border-color:#2563eb;
+    background:#eff6ff;
+    box-shadow:0 0 0 3px rgba(37,99,235,.1);
+  }
+  .saved-addr-card strong{
+    display:block;color:#0a2540;font-size:.88rem;margin-bottom:3px;
+  }
+  .saved-addr-label{
+    display:inline-block;
+    font-size:.68rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:.05em;
+    color:#2563eb;background:#dbeafe;
+    padding:2px 7px;border-radius:999px;
+    margin-bottom:5px;
+  }
+  .save-addr-box{
+    margin-top:14px;
+    padding:12px 14px;
+    background:#f8fbff;
+    border:1px solid #dbeafe;
+    border-radius:10px;
+  }
+  .save-addr-check{
+    display:flex;align-items:center;gap:8px;
+    font-size:.86rem;font-weight:600;color:#0a2540;
+    cursor:pointer;
+  }
+  .save-addr-check input{
+    width:17px;height:17px;accent-color:#2563eb;cursor:pointer;
+  }
+  .save-addr-label-row{
+    margin-top:10px;
+  }
+  .save-addr-label-row input{
+    width:100%;
+    padding:9px 12px;
+    border:1.5px solid #e2e8f0;
+    border-radius:8px;
+    font-size:.85rem;
+    font-family:inherit;
+    background:#fff;
+  }
+  .addr-saved-note{
+    font-size:.8rem;color:#16a34a;font-weight:600;
+    margin-top:8px;
+  }
 </style>
 </head>
 <body>
@@ -147,6 +228,18 @@
 
         <div class="admin-card" style="padding:22px;">
           <h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:14px;">Shipping Details</h2>
+
+          <!-- SAVED ADDRESSES PICKER -->
+          <div id="savedAddressesWrap" class="saved-addr-wrap" style="display:none;">
+            <div class="saved-addr-head">
+              <span>📍 Choose a saved address</span>
+              <button type="button" id="newAddressBtn" class="admin-btn-sm" style="font-size:.76rem;padding:6px 10px;">
+                + Use new address
+              </button>
+            </div>
+            <div id="savedAddressesGrid" class="saved-addr-grid"></div>
+          </div>
+
           <form id="checkoutForm" class="checkout-form">
             <div class="form-row">
               <div class="form-field">
@@ -184,6 +277,20 @@
                   <option value="UPI">UPI</option>
                 </select>
               </div>
+            </div>
+
+            <!-- SAVE ADDRESS OPTION -->
+            <div id="saveAddressBox" class="save-addr-box" style="display:none;">
+              <label class="save-addr-check">
+                <input type="checkbox" id="saveAddressCheck" checked>
+                <span>Save this address for next time</span>
+              </label>
+              <div id="saveAddressLabelRow" class="save-addr-label-row">
+                <input type="text" id="saveAddressLabel" placeholder="Label (e.g. Home, Office)" maxlength="20">
+              </div>
+            </div>
+            <div id="addressSavedNote" class="addr-saved-note" style="display:none;">
+              ✓ Using a saved address from your account
             </div>
           </form>
         </div>
@@ -307,7 +414,156 @@ async function getSupabaseHeaders() {
 let currentUser = null;
 let cartItems = [];
 let productsMap = {};
+let savedAddresses = [];
+let selectedAddressId = null;
 
+/* ============ SAVED ADDRESSES ============ */
+function normalizeAddr(a) {
+  return {
+    full_name: String(a.full_name || '').trim().toLowerCase(),
+    phone: String(a.phone || '').trim(),
+    address: String(a.address || '').trim().toLowerCase(),
+    city: String(a.city || '').trim().toLowerCase(),
+    state: String(a.state || '').trim().toLowerCase(),
+    pincode: String(a.pincode || '').trim()
+  };
+}
+
+function currentFormAddress() {
+  return {
+    full_name: $('shipName').value.trim(),
+    phone: $('shipPhone').value.trim(),
+    address: $('shipAddress').value.trim(),
+    city: $('shipCity').value.trim(),
+    state: $('shipState').value.trim(),
+    pincode: $('shipPincode').value.trim()
+  };
+}
+
+function addressesMatch(a, b) {
+  const x = normalizeAddr(a), y = normalizeAddr(b);
+  return x.full_name === y.full_name &&
+    x.phone === y.phone &&
+    x.address === y.address &&
+    x.city === y.city &&
+    x.state === y.state &&
+    x.pincode === y.pincode;
+}
+
+function fillFormFromAddress(a) {
+  $('shipName').value = a.full_name || '';
+  $('shipPhone').value = a.phone || '';
+  $('shipAddress').value = a.address || '';
+  $('shipCity').value = a.city || '';
+  $('shipState').value = a.state || '';
+  $('shipPincode').value = a.pincode || '';
+}
+
+function updateAddressSaveUI() {
+  if (!currentUser || !currentUser.emailVerified) {
+    $('saveAddressBox').style.display = 'none';
+    $('addressSavedNote').style.display = 'none';
+    return;
+  }
+
+  const formAddr = currentFormAddress();
+  const hasAnyValue = Object.values(formAddr).some(v => v.length > 0);
+  if (!hasAnyValue) {
+    $('saveAddressBox').style.display = 'none';
+    $('addressSavedNote').style.display = 'none';
+    return;
+  }
+
+  const matched = savedAddresses.find(a => addressesMatch(a, formAddr));
+  if (matched) {
+    selectedAddressId = matched.id;
+    $('addressSavedNote').style.display = 'block';
+    $('saveAddressBox').style.display = 'none';
+  } else {
+    selectedAddressId = null;
+    $('addressSavedNote').style.display = 'none';
+    $('saveAddressBox').style.display = 'block';
+  }
+
+  document.querySelectorAll('.saved-addr-card').forEach(card => {
+    card.classList.toggle('active', Number(card.dataset.addrId) === selectedAddressId);
+  });
+}
+
+function renderSavedAddresses() {
+  const wrap = $('savedAddressesWrap');
+  const grid = $('savedAddressesGrid');
+  if (!wrap || !grid) return;
+
+  if (!savedAddresses.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+
+  wrap.style.display = 'block';
+  let html = '';
+  savedAddresses.forEach(a => {
+    html += '<div class="saved-addr-card" data-addr-id="' + a.id + '">' +
+      '<span class="saved-addr-label">' + esc(a.label || 'Address') + '</span>' +
+      '<strong>' + esc(a.full_name) + '</strong>' +
+      esc(a.phone) + '<br>' +
+      esc(a.address) + ', ' + esc(a.city) + ', ' + esc(a.state) + ' — ' + esc(a.pincode) +
+    '</div>';
+  });
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.saved-addr-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = Number(card.dataset.addrId);
+      const addr = savedAddresses.find(x => x.id === id);
+      if (!addr) return;
+      fillFormFromAddress(addr);
+      selectedAddressId = id;
+      updateAddressSaveUI();
+    });
+  });
+}
+
+async function loadSavedAddresses(uid) {
+  try {
+    const r = await fetch(
+      SB_URL + '/rest/v1/addresses?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc',
+      { headers: await getSupabaseHeaders() }
+    );
+    if (!r.ok) return;
+    const rows = await r.json();
+    savedAddresses = Array.isArray(rows) ? rows : [];
+    renderSavedAddresses();
+
+    // Auto-fill first saved address if the form is empty
+    const formAddr = currentFormAddress();
+    const formEmpty = !Object.values(formAddr).some(v => v.length > 0);
+    if (savedAddresses.length && formEmpty) {
+      fillFormFromAddress(savedAddresses[0]);
+      selectedAddressId = savedAddresses[0].id;
+    }
+    updateAddressSaveUI();
+  } catch (e) {
+    console.warn('Saved addresses load failed:', e);
+  }
+}
+
+$('newAddressBtn')?.addEventListener('click', () => {
+  $('checkoutForm').reset();
+  selectedAddressId = null;
+  updateAddressSaveUI();
+  $('shipName').focus();
+});
+
+['shipName','shipPhone','shipAddress','shipCity','shipState','shipPincode'].forEach(id => {
+  const el = $(id);
+  if (el) {
+    el.addEventListener('input', updateAddressSaveUI);
+    el.addEventListener('change', updateAddressSaveUI);
+  }
+});
+
+/* ============ CART LOGIC ============ */
 function readCartRaw() {
   const raw = localStorage.getItem('gimpz_cart') || localStorage.getItem('cart');
   if (!raw) return [];
@@ -454,7 +710,7 @@ async function initCart() {
   renderCart();
 }
 
-/* Place order */
+/* ============ PLACE ORDER ============ */
 $('placeOrderBtn').addEventListener('click', async () => {
   const btn = $('placeOrderBtn');
   const status = $('orderStatus');
@@ -500,6 +756,28 @@ $('placeOrderBtn').addEventListener('click', async () => {
   try {
     const headers = await getSupabaseHeaders();
 
+    // Save new address if checkbox is checked and not already saved
+    const formAddr = { full_name, phone, address, city, state, pincode };
+    const alreadySaved = savedAddresses.some(a => addressesMatch(a, formAddr));
+    const shouldSaveAddr = $('saveAddressCheck')?.checked && !alreadySaved;
+
+    if (shouldSaveAddr) {
+      const labelVal = ($('saveAddressLabel')?.value.trim() || 'Home').slice(0, 20);
+      try {
+        await fetch(SB_URL + '/rest/v1/addresses', {
+          method: 'POST',
+          headers: { ...headers, 'Prefer': 'return=minimal' },
+          body: JSON.stringify({
+            user_id: currentUser.uid,
+            label: labelVal,
+            full_name, phone, address, city, state, pincode
+          })
+        });
+      } catch (addrErr) {
+        console.warn('Could not save address:', addrErr);
+      }
+    }
+
     // 1. Insert into orders
     const orderPayload = {
       user_id: currentUser.uid,
@@ -532,7 +810,7 @@ $('placeOrderBtn').addEventListener('click', async () => {
     const createdOrder = Array.isArray(orderRows) ? orderRows[0] : orderRows;
     if (!createdOrder || !createdOrder.id) throw new Error('No order ID returned');
 
-    // 2. Insert order_items (includes both price and price_at_time)
+    // 2. Insert order_items
     const itemPayloads = cartItems.map(item => {
       const p = productsMap[item.id] || {};
       const price = Number(p.price || p.sale_price || 0);
@@ -578,14 +856,19 @@ $('placeOrderBtn').addEventListener('click', async () => {
   }
 });
 
-/* Auth state */
-onAuthStateChanged(auth, (user) => {
+/* ============ AUTH STATE ============ */
+onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   const notice = $('authNotice');
   if (user && user.emailVerified) {
     if (notice) notice.style.display = 'none';
+    await loadSavedAddresses(user.uid);
+    await initCart();
   } else {
     if (notice) notice.style.display = 'block';
+    savedAddresses = [];
+    renderSavedAddresses();
+    updateAddressSaveUI();
   }
   updateSummary();
 });
