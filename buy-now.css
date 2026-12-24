@@ -1,0 +1,50 @@
+/* ============ PRODUCT CARD ACTIONS ============ */
+.gimpz-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gimpz-card-actions .btn,
+.gimpz-card-actions button {
+  flex: 1;
+  padding: 9px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+/* Buy Now button style */
+.btn-buy-now {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+}
+
+.btn-buy-now:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+}
+
+.btn-buy-now:active {
+  transform: translateY(0);
+}
+
+/* Product detail page (product.html) Buy Now */
+.btn-buy-now-lg {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  color: #fff !important;
+  border: none !important;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+}
+
+.btn-buy-now-lg:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+  transform: translateY(-1px);
+}
