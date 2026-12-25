@@ -1,13 +1,14 @@
 User-agent: *
-Allow: /
+Allow: /gimpz/
 
-# Block admin panel from search engines
-Disallow: /admin.html
-Disallow: /admin.css
-Disallow: /admin.js
-
-# Block order confirmation page (no SEO value)
-Disallow: /order-success.html
+# Block admin panel and private pages from search engines
+Disallow: /gimpz/admin.html
+Disallow: /gimpz/admin.css
+Disallow: /gimpz/admin.js
+Disallow: /gimpz/order-success.html
+Disallow: /gimpz/cart.html
+Disallow: /gimpz/account.html
+Disallow: /gimpz/track-order.html
 
 # Sitemap location
 Sitemap: https://anuragxee.github.io/gimpz/sitemap.xml
