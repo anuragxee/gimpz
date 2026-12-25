@@ -56,18 +56,18 @@
       grid.appendChild(col);
     } catch (e) {}
   }
-  function initCookieConsent() {
+   function initCookieConsent() {
     try {
       if (localStorage.getItem('gimpz_cookie_consent')) return;
       if (document.getElementById('gimpzCookieBanner')) return;
       var style = document.createElement('style');
-      style.textContent = '#gimpzCookieBanner{position:fixed;left:16px;right:16px;bottom:16px;max-width:720px;margin:0 auto;background:#0a2540;color:#e2e8f0;padding:16px 18px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35);z-index:9999;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.84rem;line-height:1.5}#gimpzCookieBanner a{color:#7dd3fc;text-decoration:underline}#gimpzCookieBanner button{padding:9px 16px;border-radius:9px;border:0;font-weight:700;font-size:.82rem;cursor:pointer}#gimpzCookieAccept{background:#22d3ee;color:#0a2540}#gimpzCookieDecline{background:transparent;color:#cbd5e1;border:1px solid rgba(255,255,255,.3)}@media(max-width:640px){#gimpzCookieBanner{left:10px;right:10px;bottom:10px;padding:14px}}';
+      style.textContent = '#gimpzCookieBanner{position:fixed;left:16px;right:16px;bottom:16px;max-width:720px;margin:0 auto;background:#0a2540;color:#ffffff;padding:16px 18px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35);z-index:9999;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.84rem;line-height:1.5}#gimpzCookieBanner a{color:#7dd3fc;text-decoration:underline}#gimpzCookieBanner button{padding:9px 16px;border-radius:9px;border:0;font-weight:700;font-size:.82rem;cursor:pointer}#gimpzCookieAccept{background:#22d3ee;color:#0a2540}#gimpzCookieDecline{background:#0a2540;color:#ffffff;border:1px solid rgba(255,255,255,.7)}@media(max-width:640px){#gimpzCookieBanner{left:10px;right:10px;bottom:10px;padding:14px}}';
       document.head.appendChild(style);
       var b = document.createElement('div');
       b.id = 'gimpzCookieBanner';
-b.setAttribute('role', 'dialog');
-b.setAttribute('aria-modal', 'true');
-b.setAttribute('aria-label', 'Cookie consent');
+      b.setAttribute('role', 'dialog');
+      b.setAttribute('aria-modal', 'true');
+      b.setAttribute('aria-label', 'Cookie consent');
       b.innerHTML = '<div style="flex:1;min-width:220px">We use cookies to improve your shopping experience and analyze traffic. Read our <a href="privacy.html">Privacy Policy</a>.</div>' +
         '<div style="display:flex;gap:8px;flex-shrink:0"><button type="button" id="gimpzCookieAccept">Accept</button><button type="button" id="gimpzCookieDecline">Decline</button></div>';
       document.body.appendChild(b);
