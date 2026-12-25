@@ -87,10 +87,7 @@
 
     refreshInFlight = fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
       method: 'POST',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json'
-      },
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: session.refresh_token })
     })
       .then(function (res) {
@@ -125,9 +122,7 @@
   function authFetch(url, options) {
     options = options || {};
     return fetch(url, options).then(function (res) {
-      if (res.status !== 401 || !session || !session.refresh_token) {
-        return res;
-      }
+      if (res.status !== 401 || !session || !session.refresh_token) return res;
       console.warn('[GIMPZ] 401 detected — refreshing session');
       return refreshSession().then(function () {
         var newOptions = Object.assign({}, options);
@@ -171,25 +166,16 @@
 
     realtimeChannel = supaClient
       .channel('gimpz-admin-realtime')
-      .on('postgres_changes',
-        { event: '*', schema: 'public', table: 'orders' },
-        function (payload) {
-          console.log('[GIMPZ] Realtime orders event:', payload.eventType);
-          refreshCurrentTab();
-          updateMessagesBadge();
-          loadOverview();
-        }
-      )
-      .on('postgres_changes',
-        { event: '*', schema: 'public', table: 'contact_messages' },
-        function () {
-          updateMessagesBadge();
-          var activeBtn = document.querySelector('.admin-nav-btn.active');
-          if (activeBtn && activeBtn.getAttribute('data-tab') === 'messages') {
-            loadMessages();
-          }
-        }
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function () {
+        refreshCurrentTab();
+        updateMessagesBadge();
+        loadOverview();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, function () {
+        updateMessagesBadge();
+        var activeBtn = document.querySelector('.admin-nav-btn.active');
+        if (activeBtn && activeBtn.getAttribute('data-tab') === 'messages') loadMessages();
+      })
       .subscribe(function (status) {
         console.log('[GIMPZ] Realtime channel status:', status);
       });
@@ -239,6 +225,7 @@
       else localStorage.removeItem(AUTH_KEY);
     } catch (e) {}
   }
+
   function loadSession() {
     try {
       var raw = localStorage.getItem(AUTH_KEY);
@@ -519,7 +506,6 @@
     var preview = $('uploadPreview');
     if (!preview) return;
     preview.innerHTML = '';
-
     if (!pendingImages.length) return;
 
     var hint = document.createElement('div');
@@ -529,7 +515,7 @@
 
     pendingImages.forEach(function (file, idx) {
       var reader = new FileReader();
-      reader.onload = (function (i, f) {
+      reader.onload = (function (i) {
         return function (e) {
           var div = document.createElement('div');
           div.className = 'upload-prev-item';
@@ -545,8 +531,8 @@
           if (rm) rm.addEventListener('click', function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
-            var idx = parseInt(rm.getAttribute('data-idx'), 10);
-            pendingImages.splice(idx, 1);
+            var idx2 = parseInt(rm.getAttribute('data-idx'), 10);
+            pendingImages.splice(idx2, 1);
             renderUploadPreview();
           });
 
@@ -554,16 +540,9 @@
             ev.dataTransfer.setData('text/plain', i);
             div.classList.add('dragging');
           });
-          div.addEventListener('dragend', function () {
-            div.classList.remove('dragging');
-          });
-          div.addEventListener('dragover', function (ev) {
-            ev.preventDefault();
-            div.classList.add('drag-over');
-          });
-          div.addEventListener('dragleave', function () {
-            div.classList.remove('drag-over');
-          });
+          div.addEventListener('dragend', function () { div.classList.remove('dragging'); });
+          div.addEventListener('dragover', function (ev) { ev.preventDefault(); div.classList.add('drag-over'); });
+          div.addEventListener('dragleave', function () { div.classList.remove('drag-over'); });
           div.addEventListener('drop', function (ev) {
             ev.preventDefault();
             div.classList.remove('drag-over');
@@ -575,7 +554,7 @@
             renderUploadPreview();
           });
         };
-      })(idx, file);
+      })(idx);
       reader.readAsDataURL(file);
     });
   }
@@ -1943,17 +1922,11 @@
     var reader = new FileReader();
     reader.onload = function (e) {
       var text = e.target.result || '';
-
       text = text.replace(/^\uFEFF/, '');
 
       text = text.split(/\r?\n/).map(function (line) {
         var t = line.trim();
-        if (
-          t.length >= 2 &&
-          t.charAt(0) === '"' &&
-          t.charAt(t.length - 1) === '"' &&
-          t.indexOf('","') === -1
-        ) {
+        if (t.length >= 2 && t.charAt(0) === '"' && t.charAt(t.length - 1) === '"' && t.indexOf('","') === -1) {
           return t.slice(1, -1);
         }
         return line;
@@ -1963,9 +1936,7 @@
         header: true,
         skipEmptyLines: true,
         bom: true,
-        transformHeader: function (h) {
-          return String(h).replace(/^\uFEFF/, '').trim().toLowerCase();
-        },
+        transformHeader: function (h) { return String(h).replace(/^\uFEFF/, '').trim().toLowerCase(); },
         complete: function (results) {
           var rows = results.data || [];
           var errors = [];
@@ -1977,9 +1948,9 @@
             var stock = parseInt(row.stock, 10);
             var line  = i + 2;
 
-            if (!name)                          { errors.push('Line ' + line + ': missing name');   return; }
-            if (isNaN(price) || price <= 0)     { errors.push('Line ' + line + ': bad price');      return; }
-            if (isNaN(stock) || stock < 0)      { errors.push('Line ' + line + ': bad stock');      return; }
+            if (!name)                      { errors.push('Line ' + line + ': missing name');   return; }
+            if (isNaN(price) || price <= 0) { errors.push('Line ' + line + ': bad price');      return; }
+            if (isNaN(stock) || stock < 0)  { errors.push('Line ' + line + ': bad stock');      return; }
 
             valid.push({
               name: name,
@@ -2021,10 +1992,10 @@
 
     for (var i = 0; i < rows.length; i++) {
       var product = rows[i];
-      
+
       if (product.image_url) {
         if (statusEl) statusEl.textContent = '⏳ Downloading image for "' + product.name + '"...';
-        
+
         if (!product.image_folder) {
           product.image_folder = product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         }
@@ -2035,7 +2006,7 @@
       delete product.image_url;
 
       if (statusEl) statusEl.textContent = '⏳ Inserting ' + (i + 1) + '/' + rows.length + '...';
-      
+
       var headers = apiHeaders(true);
       headers['Prefer'] = 'return=minimal';
 
@@ -2061,11 +2032,11 @@
     var msg = '✅ Imported <strong>' + inserted + '</strong> product(s).';
     if (failed) msg += ' ❌ <strong>' + failed + '</strong> failed.';
     if (errors && errors.length) msg += '<br>⚠️ Skipped ' + errors.length + ' row(s): ' + errors.slice(0, 3).join(' • ');
-    
+
     if (statusEl) statusEl.innerHTML = msg;
     var input = $('csvFileInput');
     if (input) input.value = '';
-    
+
     if (typeof loadProducts === 'function') loadProducts();
     if (typeof loadOverview === 'function') loadOverview();
     if (typeof checkStockAlerts === 'function') checkStockAlerts();
@@ -2076,14 +2047,14 @@
       var res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch image');
       var blob = await res.blob();
-      
+
       var ext = 'jpg';
       if (blob.type === 'image/png') ext = 'png';
       if (blob.type === 'image/webp') ext = 'webp';
-      
+
       var path = 'products/' + folderName + '/1.' + ext;
       var uploadUrl = SUPABASE_URL + '/storage/v1/object/product-images/' + path;
-      
+
       var uploadRes = await authFetch(uploadUrl, {
         method: 'POST',
         headers: {
@@ -2094,7 +2065,7 @@
         },
         body: blob
       });
-      
+
       if (!uploadRes.ok) throw new Error('Upload to storage failed');
       console.log('Image uploaded successfully:', folderName);
     } catch (err) {
@@ -2235,82 +2206,87 @@
     var lf2 = $('listForm'); if (lf2) lf2.addEventListener('submit', saveList);
     var lm = $('listModal');
     if (lm) lm.addEventListener('click', function (e) { if (e.target === lm) closeListModal(); });
-    var le = $('list-emails'); if (le) le.addEventListener('input', updateListEmailCount);
 
+    var le = $('list-emails');
+    if (le) le.addEventListener('input', updateListEmailCount);
     var la = $('list-autofill');
     if (la) la.addEventListener('change', function () {
       if (!this.checked) return;
-      authFetch(SUPABASE_URL + '/rest/v1/profiles?select=email&email=not.is.null', { headers: apiHeaders(true) })
-        .then(function (r) { return r.json(); })
-        .then(function (rows) {
-          if (!Array.isArray(rows)) return;
-          var emails = rows.map(function (r) { return r.email; }).filter(Boolean).join('\n');
-          var el = $('list-emails'); if (el) el.value = emails;
-          updateListEmailCount();
-        });
+      var emails = currentCustomers.map(function (c) { return c.email; }).filter(Boolean);
+      if (le) le.value = emails.join('\n');
+      updateListEmailCount();
     });
 
-    var caeb = $('copyAllEmailsBtn');
-    if (caeb) caeb.addEventListener('click', function () {
-      var el = $('allEmailsList');
-      if (!el) return;
-      var emails = Array.prototype.slice.call(el.querySelectorAll('div')).map(function (d) { return d.textContent.trim(); }).filter(function (e) { return /@/.test(e); });
-      if (!emails.length) return;
-      var btn = this;
+    var copyAllBtn = $('copyAllEmailsBtn');
+    if (copyAllBtn) copyAllBtn.addEventListener('click', function () {
+      var emails = currentCustomers.map(function (c) { return c.email; }).filter(Boolean);
+      if (!emails.length) { alert('No emails to copy.'); return; }
       navigator.clipboard.writeText(emails.join(', ')).then(function () {
-        btn.textContent = '✓ Copied';
-        setTimeout(function () { btn.textContent = 'Copy All'; }, 1500);
+        copyAllBtn.textContent = '✓ Copied';
+        setTimeout(function () { copyAllBtn.textContent = 'Copy All'; }, 1500);
       });
     });
-    var cnlb = $('copyNewsletterBtn');
-    if (cnlb) cnlb.addEventListener('click', function () {
+
+    var copyNewsBtn = $('copyNewsletterBtn');
+    if (copyNewsBtn) copyNewsBtn.addEventListener('click', function () {
       var el = $('newsletterList');
       if (!el) return;
-      var emails = Array.prototype.slice.call(el.querySelectorAll('div')).map(function (d) {
-        return d.textContent.trim().split(' ')[0];
-      }).filter(function (e) { return /@/.test(e); });
-      if (!emails.length) return;
-      var btn = this;
-      navigator.clipboard.writeText(emails.join(', ')).then(function () {
-        btn.textContent = '✓ Copied';
-        setTimeout(function () { btn.textContent = 'Copy All'; }, 1500);
+      var text = (el.innerText || '').split('\n').map(function (l) {
+        return l.trim().split(/\s+/)[0];
+      }).filter(function (e) { return /@/.test(e); }).join(', ');
+      if (!text) { alert('No subscribers to copy.'); return; }
+      navigator.clipboard.writeText(text).then(function () {
+        copyNewsBtn.textContent = '✓ Copied';
+        setTimeout(function () { copyNewsBtn.textContent = 'Copy All'; }, 1500);
       });
     });
+
+    var msgFilter = $('messageFilter'); if (msgFilter) msgFilter.addEventListener('change', loadMessages);
     var rmb = $('refreshMessagesBtn'); if (rmb) rmb.addEventListener('click', loadMessages);
-    var mf = $('messageFilter'); if (mf) mf.addEventListener('change', loadMessages);
 
     var asb = $('addStaffBtn'); if (asb) asb.addEventListener('click', function () { openStaffModal(null); });
     var smc = $('staffModalClose'); if (smc) smc.addEventListener('click', closeStaffModal);
     var scb = $('cancelStaffBtn'); if (scb) scb.addEventListener('click', closeStaffModal);
-    var sf = $('staffForm'); if (sf) sf.addEventListener('submit', saveStaff);
+    var sform = $('staffForm'); if (sform) sform.addEventListener('submit', saveStaff);
     var sm = $('staffModal');
     if (sm) sm.addEventListener('click', function (e) { if (e.target === sm) closeStaffModal(); });
 
-    var rab = $('refreshActivityBtn'); if (rab) rab.addEventListener('click', loadActivity);
     var af = $('activityFilter'); if (af) af.addEventListener('change', loadActivity);
+    var rab = $('refreshActivityBtn'); if (rab) rab.addEventListener('click', loadActivity);
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        ['productModal', 'orderModal', 'categoryModal', 'couponModal', 'invoiceModal', 'listModal', 'staffModal'].forEach(function (id) {
-          var m = $(id);
-          if (m) m.classList.remove('open');
-        });
-      }
+      if (e.key !== 'Escape') return;
+      closeProductModal();
+      closeCategoryModal();
+      closeCouponModal();
+      closeListModal();
+      closeStaffModal();
+      var orderModal = $('orderModal'); if (orderModal) orderModal.classList.remove('open');
+      var invoiceModal = $('invoiceModal'); if (invoiceModal) invoiceModal.classList.remove('open');
     });
 
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) return;
-      if (session && session.access_token) {
-        refreshCurrentTab();
-        updateMessagesBadge();
-      }
-    });
+    if (session && session.access_token) {
+      showDashboard();
+    } else {
+      showLoginScreen();
+    }
 
-    if (session && session.access_token) showDashboard();
-    else showLoginScreen();
+    /* Periodic lightweight background refresh (every 60s) */
+    setInterval(function () {
+      if (!session || !session.access_token) return;
+      var activeBtn = document.querySelector('.admin-nav-btn.active');
+      var tab = activeBtn ? activeBtn.getAttribute('data-tab') : '';
+      updateMessagesBadge();
+      if (tab === 'overview') { loadOverview(); checkStockAlerts(); }
+      else if (tab === 'orders') loadOrders();
+      else if (tab === 'customers') loadCustomers();
+      else if (tab === 'messages') loadMessages();
+    }, 60000);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
