@@ -1,3 +1,28 @@
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  background: #0a2540;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-radius: 8px;
+  z-index: 9999;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  text-decoration: none;
+}
 /* ============ GIMPZ MAIN STYLESHEET ============ */
 :root{--navy:#0a2540;--blue:#2563eb;--blue-dark:#1d4ed8;--cyan:#22d3ee;--slate:#334155;--muted:#64748b;--light:#94a3b8;--line:#e5eaf0;--soft:#f1f5f9;--bg:#fff;--white:#fff;--green:#16a34a;--green-dark:#15803d;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;--amber:#f59e0b;--amber-bg:#fef3c7;--orange:#ea580c;--thumb-bg:#eef4fb;}
 *,*::before,*::after{box-sizing:border-box;}
