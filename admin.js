@@ -4,13 +4,11 @@
 (function () {
   'use strict';
 
-  /* ============ CONFIG ============ */
   var SUPABASE_URL = 'https://qyzevydprpkjslnesrxq.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5emV2eWRwcnBranNsbmVzcnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTk2NDksImV4cCI6MjEwNzA5NTY0OX0.BE-ijSGGNmkQjaeSZ8RX6mQGMW5dY2Y2Gzj9vitRK0g';
   var AUTH_KEY = 'gimpz_admin_session';
   var LOW_STOCK_THRESHOLD = 5;
 
-  /* ============ STATE ============ */
   var session = null;
   var currentProducts = [];
   var currentOrders = [];
@@ -26,7 +24,6 @@
   var supaClient = null;
   var refreshInFlight = null;
 
-  /* ============ HELPERS ============ */
   function $(id) { return document.getElementById(id); }
 
   function apiHeaders(auth) {
@@ -80,7 +77,6 @@
     if (type) el.classList.add(type);
   }
 
-  /* ============ REFRESH TOKEN ============ */
   function refreshSession() {
     if (!session || !session.refresh_token) return Promise.reject(new Error('No refresh token'));
     if (refreshInFlight) return refreshInFlight;
@@ -106,7 +102,6 @@
           }
         };
         saveSession();
-        console.log('[GIMPZ] Session refreshed');
         refreshInFlight = null;
         return session;
       })
@@ -118,20 +113,17 @@
     return refreshInFlight;
   }
 
-  /* ============ AUTHENTICATED FETCH ============ */
   function authFetch(url, options) {
     options = options || {};
     return fetch(url, options).then(function (res) {
       if (res.status !== 401 || !session || !session.refresh_token) return res;
-      console.warn('[GIMPZ] 401 detected — refreshing session');
       return refreshSession().then(function () {
         var newOptions = Object.assign({}, options);
         newOptions.headers = Object.assign({}, options.headers || {});
         newOptions.headers['Authorization'] = 'Bearer ' + session.access_token;
         newOptions.headers['apikey'] = SUPABASE_ANON_KEY;
         return fetch(url, newOptions);
-      }).catch(function (err) {
-        console.error('[GIMPZ] Refresh failed:', err);
+      }).catch(function () {
         stopRealtime();
         session = null;
         saveSession();
@@ -143,12 +135,8 @@
     });
   }
 
-  /* ============ REALTIME ============ */
   function initRealtime() {
-    if (!window.supabase || !window.supabase.createClient) {
-      console.warn('[GIMPZ] Supabase SDK not loaded — realtime disabled');
-      return;
-    }
+    if (!window.supabase || !window.supabase.createClient) return;
     if (!session || !session.access_token) return;
 
     if (!supaClient) {
@@ -176,9 +164,7 @@
         var activeBtn = document.querySelector('.admin-nav-btn.active');
         if (activeBtn && activeBtn.getAttribute('data-tab') === 'messages') loadMessages();
       })
-      .subscribe(function (status) {
-        console.log('[GIMPZ] Realtime channel status:', status);
-      });
+      .subscribe(function () {});
   }
 
   function stopRealtime() {
@@ -197,7 +183,6 @@
     else if (tab === 'coupons') loadCoupons();
   }
 
-  /* ============ ACTIVITY LOG ============ */
   function logActivity(action, targetType, targetId, details) {
     if (!session || !session.access_token) return;
     var adminEmail = (session.user && session.user.email) || 'unknown';
@@ -219,7 +204,6 @@
     }).catch(function () {});
   }
 
-  /* ============ SESSION & AUTH ============ */
   function saveSession() {
     try {
       if (session) localStorage.setItem(AUTH_KEY, JSON.stringify(session));
@@ -262,17 +246,14 @@
     showLoginScreen();
   }
 
-  /* ============ SCREENS ============ */
   function showLoginScreen() {
-    var ls = $('loginScreen');
-    var db = $('dashboard');
+    var ls = $('loginScreen'), db = $('dashboard');
     if (ls) ls.style.display = 'grid';
     if (db) db.style.display = 'none';
   }
 
   function showDashboard() {
-    var ls = $('loginScreen');
-    var db = $('dashboard');
+    var ls = $('loginScreen'), db = $('dashboard');
     if (ls) ls.style.display = 'none';
     if (db) db.style.display = 'grid';
     var email = (session && session.user && session.user.email) || 'admin';
@@ -285,7 +266,6 @@
     initRealtime();
   }
 
-  /* ============ TABS ============ */
   function switchTab(tab) {
     document.querySelectorAll('.admin-nav-btn').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-tab') === tab);
@@ -319,7 +299,6 @@
     if (tab === 'activity') loadActivity();
   }
 
-  /* ============ OVERVIEW ============ */
   function loadOverview() {
     authFetch(SUPABASE_URL + '/rest/v1/products?select=id&active=eq.true', { headers: apiHeaders(true) })
       .then(function (r) { return r.json(); })
@@ -369,7 +348,6 @@
     });
   }
 
-  /* ============ STOCK ALERTS ============ */
   function checkStockAlerts() {
     authFetch(SUPABASE_URL + '/rest/v1/products?select=id,name,brand,stock,category&stock=lte.' + LOW_STOCK_THRESHOLD + '&active=eq.true&order=stock.asc', {
       headers: apiHeaders(true)
@@ -400,7 +378,6 @@
     }).catch(function () {});
   }
 
-  /* ============ PRODUCTS ============ */
   function loadProducts() {
     var tbody = $('productsBody');
     if (!tbody) return;
@@ -470,15 +447,10 @@
       if (!p) return;
       var mt = $('modalTitle'); if (mt) mt.textContent = 'Edit Product';
       var setV = function (fid, v) { var el = $(fid); if (el) el.value = v == null ? '' : v; };
-      setV('pf-id', p.id);
-      setV('pf-name', p.name);
-      setV('pf-brand', p.brand);
-      setV('pf-category', p.category);
-      setV('pf-stock', p.stock || 0);
-      setV('pf-price', p.price);
-      setV('pf-mrp', p.mrp);
-      setV('pf-rating', p.rating || 4.5);
-      setV('pf-folder', p.image_folder || '');
+      setV('pf-id', p.id); setV('pf-name', p.name); setV('pf-brand', p.brand);
+      setV('pf-category', p.category); setV('pf-stock', p.stock || 0);
+      setV('pf-price', p.price); setV('pf-mrp', p.mrp);
+      setV('pf-rating', p.rating || 4.5); setV('pf-folder', p.image_folder || '');
       setV('pf-description', p.description || '');
     } else {
       var mt2 = $('modalTitle'); if (mt2) mt2.textContent = 'Add Product';
@@ -530,8 +502,7 @@
 
           var rm = div.querySelector('.upload-prev-remove');
           if (rm) rm.addEventListener('click', function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
+            ev.preventDefault(); ev.stopPropagation();
             var idx2 = parseInt(rm.getAttribute('data-idx'), 10);
             pendingImages.splice(idx2, 1);
             renderUploadPreview();
@@ -545,8 +516,7 @@
           div.addEventListener('dragover', function (ev) { ev.preventDefault(); div.classList.add('drag-over'); });
           div.addEventListener('dragleave', function () { div.classList.remove('drag-over'); });
           div.addEventListener('drop', function (ev) {
-            ev.preventDefault();
-            div.classList.remove('drag-over');
+            ev.preventDefault(); div.classList.remove('drag-over');
             var from = parseInt(ev.dataTransfer.getData('text/plain'), 10);
             var to = i;
             if (isNaN(from) || from === to) return;
@@ -562,8 +532,7 @@
 
   function saveProduct(e) {
     e.preventDefault();
-    var btn = $('saveProductBtn');
-    var status = $('formStatus');
+    var btn = $('saveProductBtn'), status = $('formStatus');
     var id = ($('pf-id') && $('pf-id').value) || '';
     var data = {
       name: ($('pf-name') || {}).value ? $('pf-name').value.trim() : '',
@@ -600,9 +569,7 @@
       .then(function () {
         showStatus(status, '✓ Saved', 'ok');
         logActivity(id ? 'product_edit' : 'product_add', 'product', id || data.name, data.name);
-        loadProducts();
-        loadOverview();
-        checkStockAlerts();
+        loadProducts(); loadOverview(); checkStockAlerts();
         setTimeout(closeProductModal, 900);
       })
       .catch(function (err) { showStatus(status, err.message || 'Save failed', 'err'); })
@@ -640,14 +607,11 @@
       .then(function (r) {
         if (!r.ok) throw new Error('Delete failed');
         logActivity('product_delete', 'product', id, p.name);
-        loadProducts();
-        loadOverview();
-        checkStockAlerts();
+        loadProducts(); loadOverview(); checkStockAlerts();
       })
       .catch(function (err) { alert(err.message); });
   }
 
-  /* ============ BULK ACTIONS ============ */
   function getSelectedProductIds() {
     var ids = [];
     document.querySelectorAll('.product-check:checked').forEach(function (cb) {
@@ -657,8 +621,7 @@
   }
 
   function updateBulkBar() {
-    var bar = $('bulkActionsBar');
-    var countEl = $('bulkCount');
+    var bar = $('bulkActionsBar'), countEl = $('bulkCount');
     var all = document.querySelectorAll('.product-check');
     var checked = document.querySelectorAll('.product-check:checked');
     if (bar) bar.style.display = checked.length ? 'flex' : 'none';
@@ -701,9 +664,7 @@
       var updates = selected.map(function (p) {
         var newPrice = Math.max(1, Math.round(p.price * (1 - pct)));
         return authFetch(SUPABASE_URL + '/rest/v1/products?id=eq.' + p.id, {
-          method: 'PATCH',
-          headers: apiHeaders(true),
-          body: JSON.stringify({ price: newPrice })
+          method: 'PATCH', headers: apiHeaders(true), body: JSON.stringify({ price: newPrice })
         });
       });
       Promise.all(updates).then(function () {
@@ -720,9 +681,7 @@
     if (payload) {
       var filter2 = 'id=in.(' + ids.join(',') + ')';
       authFetch(SUPABASE_URL + '/rest/v1/products?' + filter2, {
-        method: 'PATCH',
-        headers: apiHeaders(true),
-        body: JSON.stringify(payload)
+        method: 'PATCH', headers: apiHeaders(true), body: JSON.stringify(payload)
       }).then(function (r) {
         if (!r.ok) throw new Error('Update failed');
         logActivity('product_edit', 'product', '', ids.length + ' products updated');
@@ -731,7 +690,6 @@
     }
   }
 
-  /* ============ ORDERS ============ */
   function loadOrders() {
     var tbody = $('ordersBody');
     if (!tbody) return;
@@ -824,9 +782,7 @@
   function openOrderDetails(orderId) {
     var order = currentOrders.find(function (x) { return x.id === orderId; });
     if (!order) return;
-    var modal = $('orderModal');
-    var title = $('orderModalTitle');
-    var body = $('orderModalBody');
+    var modal = $('orderModal'), title = $('orderModalTitle'), body = $('orderModalBody');
     if (!modal || !title || !body) return;
     title.textContent = 'Order ' + (order.order_number || '');
     body.innerHTML = '<p style="color:#64748b;text-align:center;padding:30px;">Loading...</p>';
@@ -846,9 +802,8 @@
           '</div>' +
         '</div>';
         html += '<div style="font-size:.72rem;font-weight:700;color:#2563eb;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;">Items (' + items.length + ')</div>';
-        if (!items.length) {
-          html += '<p style="color:#94a3b8;text-align:center;">No items.</p>';
-        } else {
+        if (!items.length) html += '<p style="color:#94a3b8;text-align:center;">No items.</p>';
+        else {
           html += '<div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">';
           items.forEach(function (it, i) {
             html += '<div style="display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:12px 14px;border-bottom:' + (i === items.length - 1 ? '0' : '1px solid #f1f5f9') + ';font-size:.88rem;align-items:center;">' +
@@ -890,9 +845,7 @@
 
   function updateOrderStatus(id, status) {
     authFetch(SUPABASE_URL + '/rest/v1/orders?id=eq.' + id, {
-      method: 'PATCH',
-      headers: apiHeaders(true),
-      body: JSON.stringify({ status: status })
+      method: 'PATCH', headers: apiHeaders(true), body: JSON.stringify({ status: status })
     }).then(function (r) {
       if (!r.ok) throw new Error('Update failed');
       var o = currentOrders.find(function (x) { return x.id === id; });
@@ -902,7 +855,6 @@
     }).catch(function (err) { alert(err.message); });
   }
 
-  /* ============ CUSTOMERS ============ */
   function loadCustomers() {
     var tbody = $('customersBody');
     if (!tbody) return;
@@ -918,9 +870,7 @@
         if (!o.user_id) return;
         if (!stats[o.user_id]) stats[o.user_id] = { count: 0, total: 0 };
         stats[o.user_id].count++;
-        if ((o.status || 'Pending').toLowerCase() !== 'cancelled') {
-          stats[o.user_id].total += Number(o.total || 0);
-        }
+        if ((o.status || 'Pending').toLowerCase() !== 'cancelled') stats[o.user_id].total += Number(o.total || 0);
       });
       currentCustomers = profiles.map(function (p) {
         var s = stats[p.id] || { count: 0, total: 0 };
@@ -945,10 +895,7 @@
   function renderCustomersTable(rows) {
     var tbody = $('customersBody');
     if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="admin-empty">No customers yet.</td></tr>';
-      return;
-    }
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="admin-empty">No customers yet.</td></tr>'; return; }
     var html = '';
     rows.forEach(function (c) {
       var initial = (c.full_name || c.email || '?').charAt(0).toUpperCase();
@@ -969,7 +916,6 @@
     tbody.innerHTML = html;
   }
 
-  /* ============ CATEGORIES ============ */
   function loadCategories() {
     var tbody = $('categoriesBody');
     if (!tbody) return;
@@ -989,10 +935,7 @@
   function renderCategoriesTable(rows) {
     var tbody = $('categoriesBody');
     if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="admin-empty">No categories yet.</td></tr>';
-      return;
-    }
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="admin-empty">No categories yet.</td></tr>'; return; }
     var html = '';
     rows.forEach(function (c) {
       html += '<tr>' +
@@ -1025,11 +968,8 @@
       if (!c) return;
       var ct = $('categoryModalTitle'); if (ct) ct.textContent = 'Edit Category';
       var setV = function (fid, v) { var el = $(fid); if (el) el.value = v == null ? '' : v; };
-      setV('cat-id', c.id);
-      setV('cat-name', c.name);
-      setV('cat-slug', c.slug);
-      setV('cat-icon', c.icon || '');
-      setV('cat-order', c.display_order || 0);
+      setV('cat-id', c.id); setV('cat-name', c.name); setV('cat-slug', c.slug);
+      setV('cat-icon', c.icon || ''); setV('cat-order', c.display_order || 0);
       var ca2 = $('cat-active'); if (ca2) ca2.checked = c.active !== false;
     } else {
       var ct2 = $('categoryModalTitle'); if (ct2) ct2.textContent = 'Add Category';
@@ -1042,8 +982,7 @@
 
   function saveCategory(e) {
     e.preventDefault();
-    var btn = $('saveCategoryBtn');
-    var status = $('categoryStatus');
+    var btn = $('saveCategoryBtn'), status = $('categoryStatus');
     var id = ($('cat-id') || {}).value || '';
     var data = {
       name: ($('cat-name') || {}).value ? $('cat-name').value.trim() : '',
@@ -1062,8 +1001,7 @@
         if (!r.ok) return r.text().then(function () { throw new Error('Failed'); });
         showStatus(status, '✓ Saved', 'ok');
         logActivity(id ? 'category_edit' : 'category_add', 'category', id || data.slug, data.name);
-        loadCategories();
-        loadCategoriesIntoSelect();
+        loadCategories(); loadCategoriesIntoSelect();
         setTimeout(closeCategoryModal, 700);
       })
       .catch(function () { showStatus(status, 'Save failed', 'err'); })
@@ -1077,8 +1015,7 @@
     authFetch(SUPABASE_URL + '/rest/v1/categories?id=eq.' + id, { method: 'DELETE', headers: apiHeaders(true) })
       .then(function () {
         logActivity('category_delete', 'category', id, c.name);
-        loadCategories();
-        loadCategoriesIntoSelect();
+        loadCategories(); loadCategoriesIntoSelect();
       })
       .catch(function (err) { alert(err.message); });
   }
@@ -1093,8 +1030,7 @@
         sel.innerHTML = '<option value="">Choose category</option>';
         (Array.isArray(rows) ? rows : []).forEach(function (c) {
           var opt = document.createElement('option');
-          opt.value = c.name;
-          opt.textContent = c.name;
+          opt.value = c.name; opt.textContent = c.name;
           sel.appendChild(opt);
         });
         if (current) sel.value = current;
@@ -1102,7 +1038,6 @@
       .catch(function () {});
   }
 
-  /* ============ COUPONS (WITH SALES STATS) ============ */
   function loadCoupons() {
     var tbody = $('couponsBody');
     if (!tbody) return;
@@ -1139,16 +1074,16 @@
     var tbody = $('couponsBody');
     if (!tbody) return;
     stats = stats || {};
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="9" class="admin-empty">No coupons yet.</td></tr>';
-      return;
-    }
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="9" class="admin-empty">No coupons yet.</td></tr>'; return; }
     var html = '';
     rows.forEach(function (c) {
       var codeKey = String(c.code || '').trim().toUpperCase();
       var st = stats[codeKey] || { orders: 0, discount: 0, sales: 0 };
 
-      var discount = c.discount_type === 'percent' ? c.discount_value + '%' : fmtPrice(c.discount_value);
+      var discount = c.discount_type === 'percent'
+        ? c.discount_value + '%' + (Number(c.max_discount) > 0 ? ' <small style="color:#64748b;">(max ' + fmtPrice(c.max_discount) + ')</small>' : '')
+        : fmtPrice(c.discount_value);
+
       var expired = c.expires_at && new Date(c.expires_at) < new Date();
       var status = !c.active ? '<span class="status-pill status-cancelled">Inactive</span>'
         : expired ? '<span class="status-pill status-cancelled">Expired</span>'
@@ -1180,10 +1115,18 @@
     });
   }
 
+  function toggleMaxDiscountRow() {
+    var row = $('maxDiscountRow');
+    var typeSel = $('cpn-type');
+    if (!row || !typeSel) return;
+    row.style.display = typeSel.value === 'percent' ? 'grid' : 'none';
+  }
+
   function openCouponModal(id) {
     var cf = $('couponForm'); if (cf) cf.reset();
     var cs = $('couponStatus'); if (cs) cs.textContent = '';
     var ca = $('cpn-active'); if (ca) ca.checked = true;
+    var md = $('cpn-max-discount'); if (md) md.value = '';
     if (id) {
       var c = currentCoupons.find(function (x) { return x.id === id; });
       if (!c) return;
@@ -1193,6 +1136,7 @@
       setV('cpn-code', c.code || '');
       setV('cpn-type', c.discount_type || 'percent');
       setV('cpn-value', c.discount_value || '');
+      setV('cpn-max-discount', Number(c.max_discount) > 0 ? c.max_discount : '');
       setV('cpn-min', c.min_order || 0);
       setV('cpn-max', c.max_uses || '');
       setV('cpn-expires', c.expires_at ? c.expires_at.split('T')[0] : '');
@@ -1201,6 +1145,7 @@
       var ct2 = $('couponModalTitle'); if (ct2) ct2.textContent = 'Create Coupon';
       var ci = $('cpn-id'); if (ci) ci.value = '';
     }
+    toggleMaxDiscountRow();
     var cm = $('couponModal'); if (cm) cm.classList.add('open');
   }
 
@@ -1208,26 +1153,31 @@
 
   function saveCoupon(e) {
     e.preventDefault();
-    var btn = $('saveCouponBtn');
-    var status = $('couponStatus');
+    var btn = $('saveCouponBtn'), status = $('couponStatus');
     var id = ($('cpn-id') || {}).value || '';
     var code = ($('cpn-code') || {}).value ? $('cpn-code').value.trim().toUpperCase() : '';
     var type = ($('cpn-type') || {}).value || 'percent';
     var val = parseInt(($('cpn-value') || {}).value, 10);
+    var maxDiscRaw = ($('cpn-max-discount') || {}).value;
+    var maxDisc = maxDiscRaw ? parseInt(maxDiscRaw, 10) : 0;
     var min = parseInt(($('cpn-min') || {}).value, 10) || 0;
     var max = ($('cpn-max') || {}).value ? parseInt($('cpn-max').value, 10) : null;
     var exp = ($('cpn-expires') || {}).value || null;
+
     if (!code || !val) { showStatus(status, 'Code and value required', 'err'); return; }
     if (type === 'percent' && (val < 1 || val > 100)) { showStatus(status, 'Percent must be 1-100', 'err'); return; }
+
     var data = {
       code: code,
       discount_type: type,
       discount_value: val,
+      max_discount: (type === 'percent' && maxDisc > 0) ? maxDisc : null,
       min_order: min,
       max_uses: max,
       expires_at: exp ? new Date(exp).toISOString() : null,
       active: $('cpn-active') ? $('cpn-active').checked : true
     };
+
     if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
     var url = SUPABASE_URL + '/rest/v1/coupons';
     var method = 'POST';
@@ -1251,16 +1201,13 @@
       .catch(function (err) { alert(err.message); });
   }
 
-  /* ============ ANALYTICS ============ */
   function loadAnalytics() {
     authFetch(SUPABASE_URL + '/rest/v1/orders?select=*&order=created_at.desc', { headers: apiHeaders(true) })
       .then(function (r) { return r.json(); })
       .then(function (orders) {
         if (!Array.isArray(orders)) orders = [];
         var valid = orders.filter(function (o) { return (o.status || 'Pending').toLowerCase() !== 'cancelled'; });
-        var now = new Date();
-        var todayKey = now.toISOString().split('T')[0];
-        var monthKey = todayKey.slice(0, 7);
+        var now = new Date(), todayKey = now.toISOString().split('T')[0], monthKey = todayKey.slice(0, 7);
         var todayRev = 0, monthRev = 0, totalRev = 0;
         valid.forEach(function (o) {
           var d = (o.created_at || '').split('T')[0];
@@ -1272,17 +1219,13 @@
         var e2 = $('anaMonthRevenue'); if (e2) e2.textContent = fmtPrice(monthRev);
         var e3 = $('anaAvgOrder'); if (e3) e3.textContent = valid.length ? fmtPrice(Math.round(totalRev / valid.length)) : '₹0';
         var uCount = {};
-        valid.forEach(function (o) {
-          if (!o.user_id) return;
-          uCount[o.user_id] = (uCount[o.user_id] || 0) + 1;
-        });
+        valid.forEach(function (o) { if (o.user_id) uCount[o.user_id] = (uCount[o.user_id] || 0) + 1; });
         var repeat = Object.keys(uCount).filter(function (k) { return uCount[k] > 1; }).length;
         var e4 = $('anaRepeat'); if (e4) e4.textContent = repeat;
 
         var days = [];
         for (var i = 13; i >= 0; i--) {
-          var d = new Date();
-          d.setDate(d.getDate() - i);
+          var d = new Date(); d.setDate(d.getDate() - i);
           days.push({ key: d.toISOString().split('T')[0], label: d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }), count: 0, total: 0 });
         }
         valid.forEach(function (o) {
@@ -1313,8 +1256,7 @@
               prodTotals[name] = (prodTotals[name] || 0) + Number(it.line_total || 0);
             });
             var top = Object.keys(prodTotals).map(function (k) { return { name: k, total: prodTotals[k] }; })
-              .sort(function (a, b) { return b.total - a.total; })
-              .slice(0, 10);
+              .sort(function (a, b) { return b.total - a.total; }).slice(0, 10);
             var el = $('topProductsList');
             if (!el) return;
             if (!top.length) { el.innerHTML = '<p class="admin-empty">No sales yet</p>'; return; }
@@ -1340,8 +1282,7 @@
     var html = '<div style="display:flex;align-items:flex-end;gap:8px;height:200px;padding:20px 0;">';
     data.forEach(function (d) {
       var h = Math.max(4, (Number(d[valueKey] || 0) / max) * 160);
-      var label = d.label || d.name || '';
-      var value = Number(d[valueKey] || 0);
+      var label = d.label || d.name || '', value = Number(d[valueKey] || 0);
       html += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;">' +
         '<div title="' + fmtPrice(value) + '" style="width:100%;background:linear-gradient(180deg,#3b82f6,#2563eb);border-radius:6px 6px 0 0;height:' + h + 'px;transition:.3s;"></div>' +
         '<div style="font-size:.68rem;color:#64748b;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">' + esc(label) + '</div>' +
@@ -1351,7 +1292,6 @@
     el.innerHTML = html;
   }
 
-  /* ============ MARKETING ============ */
   function loadMarketing() {
     var tbody = $('marketingBody');
     if (!tbody) return;
@@ -1373,10 +1313,7 @@
   function renderMarketingTable(rows) {
     var tbody = $('marketingBody');
     if (!tbody) return;
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="admin-empty">No lists yet. Click "New List".</td></tr>';
-      return;
-    }
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="4" class="admin-empty">No lists yet. Click "New List".</td></tr>'; return; }
     var html = '';
     rows.forEach(function (l) {
       var count = (l.emails && l.emails.length) || 0;
@@ -1422,8 +1359,7 @@
   }
 
   function loadNewsletterSubscribers() {
-    var el = $('newsletterList');
-    var count = $('newsletterCount');
+    var el = $('newsletterList'), count = $('newsletterCount');
     if (!el) return;
 
     authFetch(SUPABASE_URL + '/rest/v1/newsletter_subscribers?select=email,subscribed_at&unsubscribed=eq.false&order=subscribed_at.desc&limit=500', {
@@ -1433,12 +1369,7 @@
       .then(function (rows) {
         if (!Array.isArray(rows)) rows = [];
         if (count) count.textContent = rows.length + ' subscriber' + (rows.length === 1 ? '' : 's');
-
-        if (!rows.length) {
-          el.innerHTML = '<p class="admin-empty">No newsletter subscribers yet</p>';
-          return;
-        }
-
+        if (!rows.length) { el.innerHTML = '<p class="admin-empty">No newsletter subscribers yet</p>'; return; }
         el.innerHTML = rows.map(function (r) {
           return '<div style="padding:6px 0;font-family:monospace;font-size:.82rem;border-bottom:1px solid #f1f5f9;">' +
             esc(r.email) +
@@ -1455,10 +1386,7 @@
     authFetch(SUPABASE_URL + '/rest/v1/profiles?select=email&email=not.is.null', { headers: apiHeaders(true) })
       .then(function (r) { return r.json(); })
       .then(function (rows) {
-        if (!Array.isArray(rows) || !rows.length) {
-          el.innerHTML = '<p class="admin-empty">No customer emails yet</p>';
-          return;
-        }
+        if (!Array.isArray(rows) || !rows.length) { el.innerHTML = '<p class="admin-empty">No customer emails yet</p>'; return; }
         var emails = rows.map(function (r) { return r.email; }).filter(Boolean);
         el.innerHTML = emails.map(function (e) {
           return '<div style="padding:4px 0;font-family:monospace;font-size:.82rem;">' + esc(e) + '</div>';
@@ -1476,9 +1404,7 @@
       if (!l) return;
       var lt = $('listModalTitle'); if (lt) lt.textContent = 'Edit List';
       var setV = function (fid, v) { var el = $(fid); if (el) el.value = v == null ? '' : v; };
-      setV('list-id', l.id);
-      setV('list-name', l.name || '');
-      setV('list-emails', (l.emails || []).join('\n'));
+      setV('list-id', l.id); setV('list-name', l.name || ''); setV('list-emails', (l.emails || []).join('\n'));
       updateListEmailCount();
     } else {
       var lt2 = $('listModalTitle'); if (lt2) lt2.textContent = 'New Marketing List';
@@ -1498,8 +1424,7 @@
 
   function saveList(e) {
     e.preventDefault();
-    var btn = $('saveListBtn');
-    var status = $('listStatus');
+    var btn = $('saveListBtn'), status = $('listStatus');
     var id = ($('list-id') || {}).value || '';
     var name = ($('list-name') || {}).value ? $('list-name').value.trim() : '';
     var raw = ($('list-emails') || {}).value || '';
@@ -1536,12 +1461,10 @@
       .catch(function (err) { alert(err.message); });
   }
 
-  /* ============ MESSAGES ============ */
   function loadMessages() {
     var list = $('messagesList');
     if (!list) return;
     list.innerHTML = '<p class="admin-empty">Loading messages...</p>';
-
     var filter = ($('messageFilter') && $('messageFilter').value) || '';
     var url = SUPABASE_URL + '/rest/v1/contact_messages?select=*&order=created_at.desc&limit=500';
     if (filter) url += '&status=eq.' + encodeURIComponent(filter);
@@ -1554,9 +1477,7 @@
         renderMessages(rows);
         updateMessagesBadge();
       })
-      .catch(function (err) {
-        list.innerHTML = '<p class="admin-empty">Failed: ' + esc(err.message) + '</p>';
-      });
+      .catch(function (err) { list.innerHTML = '<p class="admin-empty">Failed: ' + esc(err.message) + '</p>'; });
   }
 
   function updateMessagesBadge() {
@@ -1575,10 +1496,7 @@
   function renderMessages(rows) {
     var list = $('messagesList');
     if (!list) return;
-    if (!rows.length) {
-      list.innerHTML = '<p class="admin-empty">No messages yet.</p>';
-      return;
-    }
+    if (!rows.length) { list.innerHTML = '<p class="admin-empty">No messages yet.</p>'; return; }
     var html = '';
     rows.forEach(function (m) {
       var statusPillHtml = m.status === 'New'
@@ -1586,25 +1504,14 @@
         : m.status === 'Resolved'
           ? '<span class="status-pill status-delivered">Resolved</span>'
           : '<span class="status-pill status-shipped">' + esc(m.status || 'Read') + '</span>';
-
       var initial = (m.name || '?').charAt(0).toUpperCase();
 
       html += '<div class="msg-card" data-id="' + m.id + '">' +
         '<div class="msg-head">' +
-          '<div class="msg-who">' +
-            '<div class="admin-avatar" style="width:40px;height:40px;font-size:.95rem;">' + initial + '</div>' +
-            '<div>' +
-              '<strong>' + esc(m.name) + '</strong>' +
-              '<div class="msg-contact">' +
-                '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' +
-                ' · <a href="tel:' + esc(m.phone) + '">' + esc(m.phone) + '</a>' +
-              '</div>' +
-            '</div>' +
+          '<div class="msg-who"><div class="admin-avatar" style="width:40px;height:40px;font-size:.95rem;">' + initial + '</div>' +
+            '<div><strong>' + esc(m.name) + '</strong><div class="msg-contact"><a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a> · <a href="tel:' + esc(m.phone) + '">' + esc(m.phone) + '</a></div></div>' +
           '</div>' +
-          '<div class="msg-meta">' +
-            statusPillHtml +
-            '<small>' + fmtDate(m.created_at) + '</small>' +
-          '</div>' +
+          '<div class="msg-meta">' + statusPillHtml + '<small>' + fmtDate(m.created_at) + '</small></div>' +
         '</div>' +
         '<div class="msg-subject"><strong>Subject:</strong> ' + esc(m.subject) + '</div>' +
         '<div class="msg-body">' + esc(m.message).replace(/\n/g, '<br>') + '</div>' +
@@ -1624,17 +1531,13 @@
       });
     });
     list.querySelectorAll('[data-msg-delete]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        deleteMessage(parseInt(b.getAttribute('data-msg-delete'), 10));
-      });
+      b.addEventListener('click', function () { deleteMessage(parseInt(b.getAttribute('data-msg-delete'), 10)); });
     });
   }
 
   function updateMessageStatus(id, status) {
     authFetch(SUPABASE_URL + '/rest/v1/contact_messages?id=eq.' + id, {
-      method: 'PATCH',
-      headers: apiHeaders(true),
-      body: JSON.stringify({ status: status })
+      method: 'PATCH', headers: apiHeaders(true), body: JSON.stringify({ status: status })
     }).then(function (r) {
       if (!r.ok) throw new Error('Update failed');
       logActivity('message_status', 'contact_message', id, 'Marked ' + status);
@@ -1645,15 +1548,13 @@
   function deleteMessage(id) {
     if (!confirm('Delete this message?')) return;
     authFetch(SUPABASE_URL + '/rest/v1/contact_messages?id=eq.' + id, {
-      method: 'DELETE',
-      headers: apiHeaders(true)
+      method: 'DELETE', headers: apiHeaders(true)
     }).then(function () {
       logActivity('message_delete', 'contact_message', id, '');
       loadMessages();
     }).catch(function (err) { alert(err.message); });
   }
 
-  /* ============ STAFF ============ */
   function loadStaff() {
     var tbody = $('staffBody');
     if (!tbody) return;
@@ -1762,7 +1663,6 @@
       .catch(function (err) { alert(err.message); });
   }
 
-  /* ============ ACTIVITY LOG ============ */
   function loadActivity() {
     var tbody = $('activityBody');
     if (!tbody) return;
@@ -1812,7 +1712,6 @@
     tbody.innerHTML = html;
   }
 
-  /* ============ INVOICE ============ */
   function openInvoice(orderId) {
     var order = currentOrders.find(function (x) { return x.id === orderId; });
     if (!order) return;
@@ -1899,7 +1798,6 @@
     setTimeout(function () { win.print(); }, 300);
   }
 
-  /* ============ CSV EXPORT ============ */
   function exportProductsToCsv() {
     var btn = $('exportCsvBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'Exporting...'; }
@@ -1947,7 +1845,6 @@
       });
   }
 
-  /* ============ CSV IMPORT (with Image URL support) ============ */
   function handleCsvImport(event) {
     var file = event.target.files[0];
     if (!file) return;
@@ -2114,7 +2011,6 @@
     }
   }
 
-  /* ============ INIT ============ */
   function init() {
     loadSession();
 
@@ -2160,19 +2056,15 @@
     if (pm) pm.addEventListener('click', function (e) { if (e.target === pm) closeProductModal(); });
     var pf = $('productForm'); if (pf) pf.addEventListener('submit', saveProduct);
 
-    /* CSV import buttons */
     var importBtn = $('importCsvBtn');
     var csvInput = $('csvFileInput');
     if (importBtn && csvInput) {
       importBtn.addEventListener('click', function () { csvInput.click(); });
       csvInput.addEventListener('change', handleCsvImport);
     }
-
-    /* CSV export button */
     var exportBtn = $('exportCsvBtn');
     if (exportBtn) exportBtn.addEventListener('click', exportProductsToCsv);
 
-    /* Bulk actions */
     document.querySelectorAll('[data-bulk]').forEach(function (btn) {
       btn.addEventListener('click', function () { bulkAction(btn.getAttribute('data-bulk')); });
     });
@@ -2232,6 +2124,8 @@
     var cpf = $('couponForm'); if (cpf) cpf.addEventListener('submit', saveCoupon);
     var cpm = $('couponModal');
     if (cpm) cpm.addEventListener('click', function (e) { if (e.target === cpm) closeCouponModal(); });
+    var cpnType = $('cpn-type');
+    if (cpnType) cpnType.addEventListener('change', toggleMaxDiscountRow);
 
     var imc = $('invoiceModalClose');
     if (imc) imc.addEventListener('click', function () { var m = $('invoiceModal'); if (m) m.classList.remove('open'); });
@@ -2312,7 +2206,6 @@
       showLoginScreen();
     }
 
-    /* Periodic lightweight background refresh (every 60s) */
     setInterval(function () {
       if (!session || !session.access_token) return;
       var activeBtn = document.querySelector('.admin-nav-btn.active');
