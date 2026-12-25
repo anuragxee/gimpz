@@ -1,0 +1,18 @@
+# GIMPZ
+> Everything You Need, One Store. Indian e-commerce store in Patna, Bihar.
+
+## Main Pages
+- [Home](https://anuragxee.github.io/gimpz/)
+- [About Us](https://anuragxee.github.io/gimpz/about.html)
+- [Shipping Info](https://anuragxee.github.io/gimpz/shipping.html)
+- [Returns](https://anuragxee.github.io/gimpz/returns.html)
+- [Contact Us](https://anuragxee.github.io/gimpz/contact.html)
+- [Privacy Policy](https://anuragxee.github.io/gimpz/privacy.html)
+- [Terms of Service](https://anuragxee.github.io/gimpz/terms.html)
+- [Editorial Policy](https://anuragxee.github.io/gimpz/editorial-policy.html)
+
+## Store Info
+- Email: thegimpzzstore@gmail.com
+- Location: Patna, Bihar, India
+- Shipping: FREE above ₹499; flat ₹49 below ₹499
+- Delivery: 3–7 business days; dispatch within 24 hours
