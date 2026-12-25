@@ -15,61 +15,730 @@
 <link rel="dns-prefetch" href="https://qyzevydprpkjslnesrxq.supabase.co">
 <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 <link rel="dns-prefetch" href="https://embed.tawk.to">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
-<style>.checkout-layout{display:grid;grid-template-columns:1.35fr .95fr;gap:22px;align-items:start;margin-top:10px}@media(max-width:860px){.checkout-layout{grid-template-columns:1fr}}.cart-item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #f1f5f9}.cart-item:last-child{border-bottom:0}.cart-item-img{width:68px;height:68px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;object-fit:contain;padding:4px;flex-shrink:0}.cart-item-info{flex:1;min-width:0}.cart-item-info strong{display:block;color:#0a2540;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cart-item-info small{color:#64748b;font-size:.78rem}.qty-controls{display:inline-flex;align-items:center;gap:8px;margin-top:6px}.qty-btn{width:28px;height:28px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:#0a2540;font-weight:700;cursor:pointer;display:grid;place-items:center}.qty-btn:hover{border-color:#2563eb;color:#2563eb}.cart-item-total{text-align:right;font-weight:700;color:#0a2540;white-space:nowrap}.cart-item-remove{background:none;border:0;color:#dc2626;font-size:.78rem;font-weight:600;cursor:pointer;margin-top:4px;padding:0}.summary-row{display:flex;justify-content:space-between;font-size:.9rem;color:#475569;margin-bottom:10px}.summary-row.total{font-size:1.15rem;font-weight:800;color:#0a2540;border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px}.saved-addr-wrap{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #f1f5f9}.saved-addr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}.saved-addr-head span{font-size:.86rem;font-weight:700;color:#0a2540;display:inline-flex;align-items:center;gap:6px}.saved-addr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.saved-addr-card{border:1.5px solid #e2e8f0;background:#fbfcfe;border-radius:12px;padding:13px 15px;cursor:pointer;transition:.18s;font-size:.82rem;color:#475569;line-height:1.45;position:relative}.saved-addr-card:hover{border-color:#93c5fd;background:#fff;transform:translateY(-1px)}.saved-addr-card.active{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}.saved-addr-card strong{display:block;color:#0a2540;font-size:.88rem;margin-bottom:3px}.saved-addr-label{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#2563eb;background:#dbeafe;padding:2px 8px;border-radius:999px;margin-bottom:6px}.btn-new-addr{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;background:#eff6ff;border:1.5px solid #93c5fd;color:#1d4ed8;font-size:.8rem;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit;box-shadow:0 1px 2px rgba(37,99,235,.08)}.btn-new-addr:hover{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.28);transform:translateY(-1px)}.addr-box-modal{position:fixed;inset:0;background:rgba(10,37,64,.58);backdrop-filter:blur(4px);z-index:999;display:none;place-items:center;padding:16px;overflow-y:auto}.addr-box-modal.open{display:grid}.addr-box-inner{background:#fff;border-radius:18px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(10,37,64,.28);animation:addrBoxIn .25s cubic-bezier(.2,.9,.3,1.1)}@keyframes addrBoxIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}.addr-box-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #f1f5f9;position:sticky;top:0;background:#fff;z-index:1}.addr-box-head h3{font-size:1.05rem;font-weight:800;color:#0a2540;display:flex;align-items:center;gap:8px}.addr-box-close{width:34px;height:34px;border-radius:9px;border:0;background:#f1f5f9;color:#64748b;cursor:pointer;display:grid;place-items:center;transition:.15s}.addr-box-close:hover{background:#fee2e2;color:#dc2626}.addr-box-body{padding:20px 22px 24px}.label-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.label-chip{padding:6px 12px;border-radius:999px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}.label-chip:hover{border-color:#93c5fd;color:#1d4ed8}.label-chip.active{background:#2563eb;border-color:#2563eb;color:#fff}.addr-save-toggle{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;background:#f8fbff;border:1px solid #dbeafe;border-radius:10px;cursor:pointer;font-size:.84rem;font-weight:600;color:#0a2540}.addr-save-toggle input{width:17px;height:17px;accent-color:#2563eb;cursor:pointer}.addr-box-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9}</style>
 </head>
 <body>
-<div class="topbar"><div class="container topbar-inner"><div class="topbar-marquee"><div class="topbar-marquee-track"><a href="index.html#products">🚚 Free shipping on orders above ₹499</a><a href="new-arrivals.html">✨ New arrivals every week</a><a href="shipping.html">🔒 100% secure payments</a><a href="returns.html">↩️ Easy 7-day returns</a><a href="mailto:thegimpzzstore@gmail.com">📧 24/7 customer support</a><a href="best-sellers.html">💰 Best prices guaranteed</a></div></div><span class="topbar-links"><a href="track-order.html">Track Order</a><a href="contact.html">Help</a></span></div></div>
-<header class="site-header"><div class="container header-inner"><a class="logo" href="index.html"><span class="logo-mark">G</span><span class="logo-text">GIMPZ</span></a><form class="header-search" role="search" onsubmit="location.href='index.html';return false;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Search for products..." aria-label="Search products"></form><nav class="header-actions"><a class="icon-btn" href="account.html" aria-label="Account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></a><a class="icon-btn cart-icon-btn" href="cart.html" aria-label="Cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a2 2 0 0 0 2 1.8h8.7a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="19" cy="20" r="1.4"/></svg><span class="cart-badge" style="display:none">0</span></a></nav></div></header>
-<main id="main" class="page-info"><div class="container"><h1 style="font-size:1.4rem;color:#0a2540;margin-bottom:18px">Shopping Cart & Checkout</h1>
-<div id="authNotice" style="display:none;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:20px;margin-bottom:18px;text-align:center"><p style="color:#0a2540;font-weight:600;margin-bottom:10px">Sign in required to place an order</p><a class="btn btn-primary" href="login.html?redirect=cart.html">Sign In / Sign Up</a></div>
-<div class="checkout-layout"><div><div class="admin-card" style="padding:22px;margin-bottom:20px"><h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:14px">Items in your cart</h2><div id="cartItemsContainer"><p style="color:#94a3b8;text-align:center;padding:24px 0">Loading cart...</p></div></div>
-<div class="admin-card" style="padding:22px"><h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:14px">Shipping Details</h2>
-<div id="savedAddressesWrap" class="saved-addr-wrap" style="display:none"><div class="saved-addr-head"><span>📍 Choose a saved address</span><button type="button" id="newAddressBtn" class="btn-new-addr"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Use new address</button></div><div id="savedAddressesGrid" class="saved-addr-grid"></div></div>
-<form id="checkoutForm" class="checkout-form"><div class="form-row"><div class="form-field"><label for="shipName">Full Name *</label><input type="text" id="shipName" placeholder="Recipient name" required></div><div class="form-field"><label for="shipPhone">Phone *</label><input type="tel" id="shipPhone" placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" maxlength="10" required></div></div><div class="form-field"><label for="shipAddress">Address *</label><textarea id="shipAddress" rows="2" placeholder="House no., street, landmark" required></textarea></div><div class="form-row"><div class="form-field"><label for="shipCity">City *</label><input type="text" id="shipCity" placeholder="City" required></div><div class="form-field"><label for="shipState">State *</label><input type="text" id="shipState" placeholder="State" required></div></div><div class="form-row"><div class="form-field"><label for="shipPincode">Pincode *</label><input type="tel" id="shipPincode" placeholder="6-digit pincode" pattern="[1-9][0-9]{5}" maxlength="6" required></div><div class="form-field"><label for="paymentMethod">Payment Method *</label><select id="paymentMethod" required><option value="Cash on Delivery">Cash on Delivery (COD)</option><option value="UPI">UPI</option></select></div></div></form></div></div>
-<aside class="admin-card" style="padding:22px;position:sticky;top:86px"><h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:16px">Order Summary</h2><div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div><div class="summary-row"><span>Shipping</span><span id="sumShipping">₹0</span></div><div class="summary-row total"><span>Total</span><span id="sumTotal">₹0</span></div><button type="button" class="btn btn-primary btn-lg btn-block" id="placeOrderBtn" style="width:100%;margin-top:16px" disabled>Place Order</button><p class="form-status" id="orderStatus" role="status" style="margin-top:12px"></p><p style="font-size:.76rem;color:#94a3b8;margin-top:10px;text-align:center">Free shipping on orders above ₹499.</p></aside></div></div></main>
-<footer class="site-footer"><div class="container footer-grid"><div class="footer-brand"><div class="logo"><span class="logo-mark">G</span><span class="logo-text">GIMPZ</span></div><p class="footer-desc">Everything You Need, One Store. Quality products, honest prices, fast delivery.</p></div><div class="footer-col"><h3>Shop</h3><ul><li><a href="index.html#products">All Products</a></li><li><a href="index.html#categories">Categories</a></li><li><a href="new-arrivals.html">New Arrivals</a></li><li><a href="best-sellers.html">Best Sellers</a></li></ul></div><div class="footer-col"><h3>Help</h3><ul><li><a href="track-order.html">Track Order</a></li><li><a href="shipping.html">Shipping Info</a></li><li><a href="returns.html">Returns</a></li><li><a href="contact.html">Contact Us</a></li></ul></div><div class="footer-col"><h3>Contact</h3><ul><li><a href="mailto:thegimpzzstore@gmail.com">thegimpzzstore@gmail.com</a></li></ul></div></div><div class="container footer-bottom"><p>&copy; <span id="year">2026</span> GIMPZ. All rights reserved.</p><p>Made with care in India</p></div></footer>
-<div class="addr-box-modal" id="newAddressModal" role="dialog" aria-modal="true" aria-labelledby="newAddressTitle"><div class="addr-box-inner"><div class="addr-box-head"><h3 id="newAddressTitle">📍 Add New Address</h3><button type="button" class="addr-box-close" id="newAddressClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="addr-box-body"><form id="newAddressForm"><div class="form-field" style="margin-bottom:14px"><label>Address Label</label><div class="label-chips" id="labelChips"><button type="button" class="label-chip active" data-label="Home">🏠 Home</button><button type="button" class="label-chip" data-label="Office">🏢 Office</button><button type="button" class="label-chip" data-label="Parents">🏡 Parents</button></div><input type="text" id="newAddrLabel" value="Home" placeholder="e.g. Home, Office" maxlength="20"></div><div class="form-row"><div class="form-field"><label for="newAddrName">Full Name *</label><input type="text" id="newAddrName" placeholder="Recipient name" required></div><div class="form-field"><label for="newAddrPhone">Phone *</label><input type="tel" id="newAddrPhone" placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" maxlength="10" required></div></div><div class="form-field"><label for="newAddrLine">Address *</label><textarea id="newAddrLine" rows="2" placeholder="House no., street, landmark" required></textarea></div><div class="form-row"><div class="form-field"><label for="newAddrCity">City *</label><input type="text" id="newAddrCity" placeholder="City" required></div><div class="form-field"><label for="newAddrState">State *</label><input type="text" id="newAddrState" placeholder="State" required></div></div><div class="form-field"><label for="newAddrPincode">Pincode *</label><input type="tel" id="newAddrPincode" placeholder="6-digit pincode" pattern="[1-9][0-9]{5}" maxlength="6" required></div><label class="addr-save-toggle"><input type="checkbox" id="newAddrSaveAccount" checked><span>Save this address to my account for future orders</span></label><p class="form-status" id="newAddrStatus" role="status"></p><div class="addr-box-actions"><button type="button" class="btn btn-outline" id="newAddressCancel">Cancel</button><button type="submit" class="btn btn-primary" id="newAddressSubmit">Use This Address</button></div></form></div></div></div>
+
+<div class="topbar"><div class="container topbar-inner"><div class="topbar-marquee"><div class="topbar-marquee-track"><a href="index.html#products">🚚 Free shipping above ₹499</a><a href="new-arrivals.html">✨ New arrivals weekly</a><a href="shipping.html">🔒 Safe payments</a><a href="returns.html">↩️ 7-day returns</a><a href="mailto:thegimpzzstore@gmail.com">📧 24/7 customer support</a><a href="best-sellers.html">💰 Great value</a></div></div><span class="topbar-links"><a href="track-order.html">Track Order</a><a href="contact.html">Help</a></span></div></div>
+
+<header class="site-header"><div class="container header-inner"><a class="logo" href="index.html" aria-label="GIMPZ home"><span class="logo-mark">G</span><span class="logo-text">GIMPZ</span></a><form class="header-search" role="search" onsubmit="location.href='index.html';return false;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Search for products..." aria-label="Search products"></form><nav class="header-actions" aria-label="Header actions"><a class="icon-btn" href="account.html" aria-label="My Account" title="My Account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg><span class="sr-only">My Account</span></a><a class="icon-btn cart-icon-btn" href="cart.html" aria-label="Shopping Cart" title="Shopping Cart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a2 2 0 0 0 2 1.8h8.7a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="19" cy="20" r="1.4"/></svg><span class="cart-badge" style="display:none">0</span><span class="sr-only">Shopping Cart</span></a></nav></div></header>
+
+<main id="main" class="page-info">
+  <div class="container">
+    <h1 style="font-size:1.4rem;color:#0a2540;margin-bottom:18px">Shopping Cart & Checkout</h1>
+
+    <div id="authNotice" style="display:none;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:20px;margin-bottom:18px;text-align:center">
+      <p style="color:#0a2540;font-weight:600;margin-bottom:10px">Sign in required to place an order</p>
+      <a class="btn btn-primary" href="login.html?redirect=cart.html">Sign In / Sign Up</a>
+    </div>
+
+    <div class="checkout-layout">
+      <div>
+        <div class="admin-card" style="padding:22px;margin-bottom:20px">
+          <h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:14px">Items in your cart</h2>
+          <div id="cartItemsContainer"><p style="color:#94a3b8;text-align:center;padding:24px 0">Loading cart...</p></div>
+        </div>
+
+        <div class="admin-card" style="padding:22px">
+          <h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:14px">Shipping Details</h2>
+
+          <div id="savedAddressesWrap" class="saved-addr-wrap" style="display:none">
+            <div class="saved-addr-head">
+              <span>📍 Choose a saved address</span>
+              <button type="button" id="newAddressBtn" class="btn-new-addr">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Use new address
+              </button>
+            </div>
+            <div id="savedAddressesGrid" class="saved-addr-grid"></div>
+          </div>
+
+          <form id="checkoutForm" class="checkout-form">
+            <div class="form-row">
+              <div class="form-field"><label for="shipName">Full Name *</label><input type="text" id="shipName" placeholder="Recipient name" required></div>
+              <div class="form-field"><label for="shipPhone">Phone *</label><input type="tel" id="shipPhone" placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+            </div>
+            <div class="form-field"><label for="shipAddress">Address *</label><textarea id="shipAddress" rows="2" placeholder="House no., street, landmark" required></textarea></div>
+            <div class="form-row">
+              <div class="form-field"><label for="shipCity">City *</label><input type="text" id="shipCity" placeholder="City" required></div>
+              <div class="form-field"><label for="shipState">State *</label><input type="text" id="shipState" placeholder="State" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label for="shipPincode">Pincode *</label><input type="tel" id="shipPincode" placeholder="6-digit pincode" pattern="[1-9][0-9]{5}" maxlength="6" required></div>
+              <div class="form-field">
+                <label for="paymentMethod">Payment Method *</label>
+                <select id="paymentMethod" required>
+                  <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+                  <option value="UPI">UPI</option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <aside class="admin-card" style="padding:22px;position:sticky;top:86px">
+        <h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:16px">Order Summary</h2>
+
+        <!-- COUPON BOX -->
+        <div class="coupon-block">
+          <label class="coupon-label" for="couponInput">Have a coupon code?</label>
+          <div class="coupon-row" id="couponRow">
+            <input type="text" id="couponInput" placeholder="Enter code (e.g. SAVE10)" maxlength="24">
+            <button type="button" class="btn btn-outline coupon-apply-btn" id="couponApplyBtn">Apply</button>
+          </div>
+          <p class="coupon-status" id="couponStatus" role="status"></p>
+          <div class="coupon-applied" id="couponApplied" style="display:none">
+            <span class="coupon-applied-tag" id="couponAppliedTag"></span>
+            <button type="button" class="coupon-remove-btn" id="couponRemoveBtn" aria-label="Remove coupon">×</button>
+          </div>
+        </div>
+
+        <div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+        <div class="summary-row" id="sumDiscountRow" style="display:none;color:#16a34a"><span>Coupon Discount</span><span id="sumDiscount">−₹0</span></div>
+        <div class="summary-row"><span>Shipping</span><span id="sumShipping">₹0</span></div>
+        <div class="summary-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
+
+        <button type="button" class="btn btn-primary btn-lg btn-block" id="placeOrderBtn" style="width:100%;margin-top:16px" disabled>Place Order</button>
+        <p class="form-status" id="orderStatus" role="status" style="margin-top:12px"></p>
+        <p style="font-size:.76rem;color:#94a3b8;margin-top:10px;text-align:center">Free shipping on orders above ₹499.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand"><div class="logo"><span class="logo-mark">G</span><span class="logo-text">GIMPZ</span></div><p class="footer-desc">Everything You Need, One Store. Quality products, honest prices, fast delivery.</p></div>
+    <div class="footer-col"><h3>Shop</h3><ul><li><a href="index.html#products">All Products</a></li><li><a href="index.html#categories">Categories</a></li><li><a href="new-arrivals.html">New Arrivals</a></li><li><a href="best-sellers.html">Best Sellers</a></li></ul></div>
+    <div class="footer-col"><h3>Help</h3><ul><li><a href="track-order.html">Track Order</a></li><li><a href="shipping.html">Shipping Info</a></li><li><a href="returns.html">Returns</a></li><li><a href="contact.html">Contact Us</a></li></ul></div>
+    <div class="footer-col"><h3>Contact</h3><ul><li><a href="mailto:thegimpzzstore@gmail.com">thegimpzzstore@gmail.com</a></li></ul></div>
+  </div>
+  <div class="container footer-bottom"><p>&copy; <span id="year">2026</span> GIMPZ. All rights reserved.</p><p>Made with care in India</p></div>
+</footer>
+
+<div class="addr-box-modal" id="newAddressModal" role="dialog" aria-modal="true" aria-labelledby="newAddressTitle">
+  <div class="addr-box-inner">
+    <div class="addr-box-head">
+      <h3 id="newAddressTitle">📍 Add New Address</h3>
+      <button type="button" class="addr-box-close" id="newAddressClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="addr-box-body">
+      <form id="newAddressForm">
+        <div class="form-field" style="margin-bottom:14px">
+          <label>Address Label</label>
+          <div class="label-chips" id="labelChips">
+            <button type="button" class="label-chip active" data-label="Home">🏠 Home</button>
+            <button type="button" class="label-chip" data-label="Office">🏢 Office</button>
+            <button type="button" class="label-chip" data-label="Parents">🏡 Parents</button>
+          </div>
+          <input type="text" id="newAddrLabel" value="Home" placeholder="e.g. Home, Office" maxlength="20">
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label for="newAddrName">Full Name *</label><input type="text" id="newAddrName" placeholder="Recipient name" required></div>
+          <div class="form-field"><label for="newAddrPhone">Phone *</label><input type="tel" id="newAddrPhone" placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+        </div>
+        <div class="form-field"><label for="newAddrLine">Address *</label><textarea id="newAddrLine" rows="2" placeholder="House no., street, landmark" required></textarea></div>
+        <div class="form-row">
+          <div class="form-field"><label for="newAddrCity">City *</label><input type="text" id="newAddrCity" placeholder="City" required></div>
+          <div class="form-field"><label for="newAddrState">State *</label><input type="text" id="newAddrState" placeholder="State" required></div>
+        </div>
+        <div class="form-field"><label for="newAddrPincode">Pincode *</label><input type="tel" id="newAddrPincode" placeholder="6-digit pincode" pattern="[1-9][0-9]{5}" maxlength="6" required></div>
+        <label class="addr-save-toggle"><input type="checkbox" id="newAddrSaveAccount" checked><span>Save this address to my account for future orders</span></label>
+        <p class="form-status" id="newAddrStatus" role="status"></p>
+        <div class="addr-box-actions">
+          <button type="button" class="btn btn-outline" id="newAddressCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="newAddressSubmit">Use This Address</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <script src="script.js"></script>
 <script src="chat.js" defer></script>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const firebaseConfig={apiKey:"AIzaSyCzJ3IbjdZqE79mASNcBGFf5zW_xtwPu9g",authDomain:"gimpz-store.firebaseapp.com",projectId:"gimpz-store",storageBucket:"gimpz-store.firebasestorage.app",messagingSenderId:"649554643950",appId:"1:649554643950:web:1910aed72714347c7e9cff",measurementId:"G-JSHQ0GHMHV"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),SB_URL='https://qyzevydprpkjslnesrxq.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5emV2eWRwcnBranNsbmVzcnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTk2NDksImV4cCI6MjEwNzA5NTY0OX0.BE-ijSGGNmkQjaeSZ8RX6mQGMW5dY2Y2Gzj9vitRK0g';
-const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),formatPrice=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-async function getSupabaseHeaders(){const u=auth.currentUser;let t=SB_KEY;if(u){try{let idt=await u.getIdToken();try{const p=JSON.parse(atob(idt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(p.role!=='authenticated')idt=await u.getIdToken(true);}catch(e){}t=idt;}catch(e){t=SB_KEY;}}return{'apikey':SB_KEY,'Authorization':'Bearer '+t,'Content-Type':'application/json'};}
-let currentUser=null,cartItems=[],productsMap={},savedAddresses=[],selectedAddressId=null;
-function normalizeAddr(a){return{full_name:String(a.full_name||'').trim().toLowerCase(),phone:String(a.phone||'').trim(),address:String(a.address||'').trim().toLowerCase(),city:String(a.city||'').trim().toLowerCase(),state:String(a.state||'').trim().toLowerCase(),pincode:String(a.pincode||'').trim()};}
-function currentFormAddress(){return{full_name:$('shipName').value.trim(),phone:$('shipPhone').value.trim(),address:$('shipAddress').value.trim(),city:$('shipCity').value.trim(),state:$('shipState').value.trim(),pincode:$('shipPincode').value.trim()};}
-function addressesMatch(a,b){const x=normalizeAddr(a),y=normalizeAddr(b);return x.full_name===y.full_name&&x.phone===y.phone&&x.address===y.address&&x.city===y.city&&x.state===y.state&&x.pincode===y.pincode;}
-function fillFormFromAddress(a){$('shipName').value=a.full_name||'';$('shipPhone').value=a.phone||'';$('shipAddress').value=a.address||'';$('shipCity').value=a.city||'';$('shipState').value=a.state||'';$('shipPincode').value=a.pincode||'';}
-function updateAddressHighlight(){const fa=currentFormAddress(),m=savedAddresses.find(a=>addressesMatch(a,fa));selectedAddressId=m?m.id:null;document.querySelectorAll('.saved-addr-card').forEach(c=>c.classList.toggle('active',Number(c.dataset.addrId)===selectedAddressId));}
-function renderSavedAddresses(){const wrap=$('savedAddressesWrap'),grid=$('savedAddressesGrid');if(!wrap||!grid)return;if(!savedAddresses.length){wrap.style.display='block';grid.innerHTML='';return;}wrap.style.display='block';let h='';savedAddresses.forEach(a=>{h+='<div class="saved-addr-card" data-addr-id="'+a.id+'"><span class="saved-addr-label">'+esc(a.label||'Address')+'</span><strong>'+esc(a.full_name)+'</strong>'+esc(a.phone)+'<br>'+esc(a.address)+', '+esc(a.city)+', '+esc(a.state)+' — '+esc(a.pincode)+'</div>';});grid.innerHTML=h;grid.querySelectorAll('.saved-addr-card').forEach(c=>{c.addEventListener('click',()=>{const id=Number(c.dataset.addrId),addr=savedAddresses.find(x=>x.id===id);if(!addr)return;fillFormFromAddress(addr);selectedAddressId=id;updateAddressHighlight();});});updateAddressHighlight();}
-async function loadSavedAddresses(uid){try{const r=await fetch(SB_URL+'/rest/v1/addresses?user_id=eq.'+encodeURIComponent(uid)+'&order=created_at.desc',{headers:await getSupabaseHeaders()});if(!r.ok)return;const rows=await r.json();savedAddresses=Array.isArray(rows)?rows:[];renderSavedAddresses();const fa=currentFormAddress(),empty=!Object.values(fa).some(v=>v.length>0);if(savedAddresses.length&&empty){fillFormFromAddress(savedAddresses[0]);selectedAddressId=savedAddresses[0].id;updateAddressHighlight();}}catch(e){console.warn('Saved addresses load failed:',e);}}
-function openNewAddressModal(){const m=$('newAddressModal');$('newAddressForm').reset();$('newAddrLabel').value='Home';$('newAddrStatus').textContent='';$('newAddrStatus').className='form-status';document.querySelectorAll('#labelChips .label-chip').forEach(c=>c.classList.toggle('active',c.dataset.label==='Home'));if($('shipName').value.trim())$('newAddrName').value=$('shipName').value.trim();if($('shipPhone').value.trim())$('newAddrPhone').value=$('shipPhone').value.trim();m.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('newAddrName').focus(),150);}
-function closeNewAddressModal(){$('newAddressModal').classList.remove('open');document.body.style.overflow='';}
-$('newAddressBtn')?.addEventListener('click',openNewAddressModal);$('newAddressClose')?.addEventListener('click',closeNewAddressModal);$('newAddressCancel')?.addEventListener('click',closeNewAddressModal);$('newAddressModal')?.addEventListener('click',e=>{if(e.target===$('newAddressModal'))closeNewAddressModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('newAddressModal').classList.contains('open'))closeNewAddressModal();});
-document.querySelectorAll('#labelChips .label-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('#labelChips .label-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');$('newAddrLabel').value=chip.dataset.label;});});
-$('newAddressForm')?.addEventListener('submit',async e=>{e.preventDefault();const st=$('newAddrStatus'),btn=$('newAddressSubmit'),label=($('newAddrLabel').value.trim()||'Home').slice(0,20),full_name=$('newAddrName').value.trim(),phone=$('newAddrPhone').value.trim(),address=$('newAddrLine').value.trim(),city=$('newAddrCity').value.trim(),state=$('newAddrState').value.trim(),pincode=$('newAddrPincode').value.trim();if(!full_name){st.textContent='Please enter full name';st.className='form-status err';return;}if(!/^[6-9][0-9]{9}$/.test(phone)){st.textContent='Enter valid 10-digit phone';st.className='form-status err';return;}if(address.length<10){st.textContent='Enter complete address';st.className='form-status err';return;}if(!city){st.textContent='Enter city';st.className='form-status err';return;}if(!state){st.textContent='Enter state';st.className='form-status err';return;}if(!/^[1-9][0-9]{5}$/.test(pincode)){st.textContent='Enter valid 6-digit pincode';st.className='form-status err';return;}const newAddr={label,full_name,phone,address,city,state,pincode};if($('newAddrSaveAccount').checked&&currentUser){btn.disabled=true;btn.textContent='Saving...';st.textContent='';try{const res=await fetch(SB_URL+'/rest/v1/addresses',{method:'POST',headers:{...(await getSupabaseHeaders()),'Prefer':'return=representation'},body:JSON.stringify({user_id:currentUser.uid,...newAddr})});if(res.ok){const rows=await res.json(),created=Array.isArray(rows)?rows[0]:rows;if(created)savedAddresses.unshift(created);else await loadSavedAddresses(currentUser.uid);}}catch(err){console.warn('Save address error:',err);}finally{btn.disabled=false;btn.textContent='Use This Address';}}fillFormFromAddress(newAddr);renderSavedAddresses();updateAddressHighlight();closeNewAddressModal();});
-['shipName','shipPhone','shipAddress','shipCity','shipState','shipPincode'].forEach(id=>{const el=$(id);if(el){el.addEventListener('input',updateAddressHighlight);el.addEventListener('change',updateAddressHighlight);}});
-function readCartRaw(){const raw=localStorage.getItem('gimpz_cart')||localStorage.getItem('cart');if(!raw)return[];try{const p=JSON.parse(raw);if(Array.isArray(p))return p.map(x=>({id:Number(x.id??x.product_id),qty:Number(x.qty??x.quantity??1)})).filter(x=>x.id&&x.qty>0);if(p&&typeof p==='object')return Object.entries(p).map(([k,v])=>({id:Number(k),qty:Number(typeof v==='object'?(v.qty??v.quantity??1):v)})).filter(x=>x.id&&x.qty>0);}catch(e){}return[];}
-function saveCart(items){const out=items.map(x=>({id:x.id,qty:x.qty}));try{localStorage.setItem('gimpz_cart',JSON.stringify(out));localStorage.setItem('cart',JSON.stringify(out));}catch(e){}updateCartBadge();}
-function updateCartBadge(){const count=cartItems.reduce((s,x)=>s+x.qty,0);document.querySelectorAll('.cart-badge').forEach(b=>{b.textContent=String(count);b.style.display=count>0?'inline-flex':'none';});}
-async function loadProductsForCart(ids){if(!ids.length)return{};try{const r=await fetch(SB_URL+'/rest/v1/products?id=in.('+ids.join(',')+')&select=*',{headers:await getSupabaseHeaders()});if(!r.ok)return{};const rows=await r.json(),map={};(Array.isArray(rows)?rows:[]).forEach(p=>{map[Number(p.id)]=p;});return map;}catch(e){return{};}}
-function calcSubtotal(){return cartItems.reduce((sum,item)=>{const p=productsMap[item.id],price=p?Number(p.price||p.sale_price||0):0;return sum+price*item.qty;},0);}
-function renderCart(){const c=$('cartItemsContainer');if(!c)return;if(!cartItems.length){c.innerHTML='<div style="text-align:center;padding:28px 12px"><div style="font-size:2.4rem;margin-bottom:8px">🛒</div><h3 style="font-size:1rem;color:#0a2540;margin-bottom:6px">Your cart is empty</h3><p style="color:#64748b;font-size:.88rem;margin-bottom:14px">Add products to get started.</p><a class="btn btn-primary" href="index.html#products">Browse Products</a></div>';updateSummary();return;}let h='';cartItems.forEach(item=>{const p=productsMap[item.id];if(!p){h+='<div class="cart-item"><div class="cart-item-info"><strong>Product #'+esc(item.id)+'</strong><small>Loading details...</small></div><div class="cart-item-total">—</div></div>';return;}const price=Number(p.price||p.sale_price||0),img=p.image_folder?'assets/products/'+encodeURIComponent(p.image_folder)+'/1.jpg':'assets/products/placeholder.svg';h+='<div class="cart-item"><img class="cart-item-img" src="'+img+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'assets/products/placeholder.svg\'"><div class="cart-item-info"><strong>'+esc(p.name||p.title||'Product')+'</strong>'+(p.brand?'<small>'+esc(p.brand)+'</small>':'')+'<div class="qty-controls"><button type="button" class="qty-btn" data-dec="'+p.id+'">−</button><span>'+item.qty+'</span><button type="button" class="qty-btn" data-inc="'+p.id+'">+</button></div></div><div class="cart-item-total"><div>'+formatPrice(price*item.qty)+'</div><button type="button" class="cart-item-remove" data-remove="'+p.id+'">Remove</button></div></div>';});c.innerHTML=h;c.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click',()=>changeQty(Number(b.dataset.inc),1)));c.querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click',()=>changeQty(Number(b.dataset.dec),-1)));c.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>changeQty(Number(b.dataset.remove),-9999)));updateSummary();}
-function changeQty(id,delta){const item=cartItems.find(x=>x.id===id);if(!item)return;if(delta===-9999)cartItems=cartItems.filter(x=>x.id!==id);else{item.qty+=delta;if(item.qty<=0)cartItems=cartItems.filter(x=>x.id!==id);}saveCart(cartItems);renderCart();}
-function updateSummary(){const subtotal=calcSubtotal(),shipping=subtotal>0&&subtotal<499?49:0,total=subtotal+shipping;$('sumSubtotal').textContent=formatPrice(subtotal);$('sumShipping').textContent=shipping===0?'FREE':formatPrice(shipping);$('sumTotal').textContent=formatPrice(total);const btn=$('placeOrderBtn');if(btn)btn.disabled=!(currentUser&&currentUser.emailVerified&&cartItems.length>0&&subtotal>0);}
-async function initCart(){cartItems=readCartRaw();const ids=cartItems.map(x=>x.id);productsMap=await loadProductsForCart(ids);renderCart();}
-$('placeOrderBtn').addEventListener('click',async()=>{const btn=$('placeOrderBtn'),st=$('orderStatus');st.textContent='';st.className='form-status';if(!currentUser||!currentUser.emailVerified){st.textContent='Please sign in first.';st.className='form-status err';return;}if(!cartItems.length){st.textContent='Your cart is empty.';st.className='form-status err';return;}const form=$('checkoutForm');if(!form.checkValidity()){form.reportValidity();return;}const full_name=$('shipName').value.trim(),phone=$('shipPhone').value.trim(),address=$('shipAddress').value.trim(),city=$('shipCity').value.trim(),state=$('shipState').value.trim(),pincode=$('shipPincode').value.trim(),payment_method=$('paymentMethod').value;if(!/^[6-9][0-9]{9}$/.test(phone)){st.textContent='Enter valid 10-digit phone';st.className='form-status err';return;}if(!/^[1-9][0-9]{5}$/.test(pincode)){st.textContent='Enter valid 6-digit pincode';st.className='form-status err';return;}const subtotal=calcSubtotal(),shipping=subtotal<499?49:0,total=subtotal+shipping,orderNumber='GZ'+Date.now().toString().slice(-8)+Math.floor(Math.random()*90+10);btn.disabled=true;btn.textContent='Placing order...';try{const headers=await getSupabaseHeaders(),orderPayload={user_id:currentUser.uid,order_number:orderNumber,status:'Pending',payment_method,subtotal,shipping,total,customer_name:full_name,full_name,phone,address,city,state,pincode,email:currentUser.email||null},orderRes=await fetch(SB_URL+'/rest/v1/orders',{method:'POST',headers:{...headers,'Prefer':'return=representation'},body:JSON.stringify(orderPayload)});if(!orderRes.ok){const txt=await orderRes.text();throw new Error('Order create failed: '+txt);}const orderRows=await orderRes.json(),createdOrder=Array.isArray(orderRows)?orderRows[0]:orderRows;if(!createdOrder||!createdOrder.id)throw new Error('No order ID returned');const itemPayloads=cartItems.map(item=>{const p=productsMap[item.id]||{},price=Number(p.price||p.sale_price||0);return{order_id:createdOrder.id,product_id:p.id||item.id,product_name:p.name||p.title||('Product #'+item.id),product_brand:p.brand||null,image_folder:p.image_folder||null,price,price_at_time:price,quantity:item.qty,line_total:price*item.qty};}),itemsRes=await fetch(SB_URL+'/rest/v1/order_items',{method:'POST',headers:{...headers,'Prefer':'return=minimal'},body:JSON.stringify(itemPayloads)});if(!itemsRes.ok){const txt=await itemsRes.text();throw new Error('Order items failed: '+txt);}cartItems=[];saveCart(cartItems);st.textContent='✓ Order placed! Redirecting...';st.className='form-status ok';setTimeout(()=>{window.location.href='order-success.html?order='+encodeURIComponent(orderNumber);},700);}catch(err){console.error(err);st.textContent='Could not place order. Please try again.';st.className='form-status err';btn.disabled=false;btn.textContent='Place Order';}});
-onAuthStateChanged(auth,async u=>{currentUser=u;const n=$('authNotice');if(u&&u.emailVerified){if(n)n.style.display='none';await loadSavedAddresses(u.uid);await initCart();}else{if(n)n.style.display='block';savedAddresses=[];renderSavedAddresses();}updateSummary();});
-window.addEventListener('storage',()=>{initCart();});
-initCart();document.getElementById('year').textContent=new Date().getFullYear();(function(){var t=document.querySelector('.topbar-marquee-track');if(t)t.innerHTML+=t.innerHTML;})();
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCzJ3IbjdZqE79mASNcBGFf5zW_xtwPu9g",
+  authDomain: "gimpz-store.firebaseapp.com",
+  projectId: "gimpz-store",
+  storageBucket: "gimpz-store.firebasestorage.app",
+  messagingSenderId: "649554643950",
+  appId: "1:649554643950:web:1910aed72714347c7e9cff",
+  measurementId: "G-JSHQ0GHMHV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const SB_URL = 'https://qyzevydprpkjslnesrxq.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5emV2eWRwcnBranNsbmVzcnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTk2NDksImV4cCI6MjEwNzA5NTY0OX0.BE-ijSGGNmkQjaeSZ8RX6mQGMW5dY2Y2Gzj9vitRK0g';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const formatPrice = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+async function getSupabaseHeaders() {
+  const user = auth.currentUser;
+  let token = SB_KEY;
+  if (user) {
+    try {
+      let idToken = await user.getIdToken();
+      try {
+        const payload = JSON.parse(atob(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (payload.role !== 'authenticated') idToken = await user.getIdToken(true);
+      } catch (e) {}
+      token = idToken;
+    } catch (e) {
+      token = SB_KEY;
+    }
+  }
+  return {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json'
+  };
+}
+
+let currentUser = null;
+let cartItems = [];
+let productsMap = {};
+let savedAddresses = [];
+let selectedAddressId = null;
+let appliedCoupon = null; // { code, discount_type, discount_value, discountAmount }
+
+/* ============ COUPON LOGIC ============ */
+function calcDiscount(subtotal) {
+  if (!appliedCoupon) return 0;
+  if (appliedCoupon.discount_type === 'percent') {
+    return Math.min(subtotal, Math.round((subtotal * Number(appliedCoupon.discount_value || 0)) / 100));
+  }
+  return Math.min(subtotal, Number(appliedCoupon.discount_value || 0));
+}
+
+async function applyCoupon() {
+  const input = $('couponInput');
+  const status = $('couponStatus');
+  const btn = $('couponApplyBtn');
+  const code = (input.value || '').trim().toUpperCase();
+
+  status.textContent = '';
+  status.className = 'coupon-status';
+
+  if (!code) {
+    status.textContent = 'Enter a coupon code';
+    status.className = 'coupon-status err';
+    return;
+  }
+
+  const subtotal = calcSubtotal();
+  if (subtotal <= 0) {
+    status.textContent = 'Add items to cart first';
+    status.className = 'coupon-status err';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+
+  try {
+    const headers = await getSupabaseHeaders();
+    const r = await fetch(SB_URL + '/rest/v1/coupons?code=eq.' + encodeURIComponent(code) + '&select=*', { headers });
+    if (!r.ok) throw new Error('Could not check coupon');
+    const rows = await r.json();
+    const c = Array.isArray(rows) && rows[0] ? rows[0] : null;
+
+    if (!c) {
+      status.textContent = 'Invalid coupon code';
+      status.className = 'coupon-status err';
+      return;
+    }
+    if (c.active === false) {
+      status.textContent = 'This coupon is no longer active';
+      status.className = 'coupon-status err';
+      return;
+    }
+    if (c.expires_at && new Date(c.expires_at) < new Date()) {
+      status.textContent = 'This coupon has expired';
+      status.className = 'coupon-status err';
+      return;
+    }
+    if (c.max_uses && Number(c.times_used || 0) >= Number(c.max_uses)) {
+      status.textContent = 'This coupon has reached its usage limit';
+      status.className = 'coupon-status err';
+      return;
+    }
+    if (c.min_order && subtotal < Number(c.min_order)) {
+      status.textContent = 'Minimum order ' + formatPrice(c.min_order) + ' required for this coupon';
+      status.className = 'coupon-status err';
+      return;
+    }
+
+    appliedCoupon = {
+      id: c.id,
+      code: c.code,
+      discount_type: c.discount_type || 'percent',
+      discount_value: Number(c.discount_value || 0)
+    };
+
+    localStorage.setItem('gimpz_coupon', JSON.stringify(appliedCoupon));
+    showAppliedCoupon();
+    updateSummary();
+    status.textContent = '';
+  } catch (err) {
+    console.error('Coupon check failed:', err);
+    status.textContent = 'Could not verify coupon. Try again.';
+    status.className = 'coupon-status err';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Apply';
+  }
+}
+
+function showAppliedCoupon() {
+  const box = $('couponApplied');
+  const row = $('couponRow');
+  const tag = $('couponAppliedTag');
+  const status = $('couponStatus');
+  status.textContent = '';
+  status.className = 'coupon-status';
+
+  if (!appliedCoupon) {
+    box.style.display = 'none';
+    row.style.display = 'flex';
+    return;
+  }
+  row.style.display = 'none';
+  box.style.display = 'flex';
+  const label = appliedCoupon.discount_type === 'percent'
+    ? appliedCoupon.code + ' (' + appliedCoupon.discount_value + '% off)'
+    : appliedCoupon.code + ' (' + formatPrice(appliedCoupon.discount_value) + ' off)';
+  tag.textContent = '✓ ' + label + ' applied';
+}
+
+function removeCoupon() {
+  appliedCoupon = null;
+  try { localStorage.removeItem('gimpz_coupon'); } catch (e) {}
+  $('couponInput').value = '';
+  showAppliedCoupon();
+  updateSummary();
+}
+
+$('couponApplyBtn').addEventListener('click', applyCoupon);
+$('couponInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); }
+});
+$('couponRemoveBtn').addEventListener('click', removeCoupon);
+
+/* ============ SAVED ADDRESSES ============ */
+function normalizeAddr(a) {
+  return {
+    full_name: String(a.full_name || '').trim().toLowerCase(),
+    phone: String(a.phone || '').trim(),
+    address: String(a.address || '').trim().toLowerCase(),
+    city: String(a.city || '').trim().toLowerCase(),
+    state: String(a.state || '').trim().toLowerCase(),
+    pincode: String(a.pincode || '').trim()
+  };
+}
+function currentFormAddress() {
+  return {
+    full_name: $('shipName').value.trim(),
+    phone: $('shipPhone').value.trim(),
+    address: $('shipAddress').value.trim(),
+    city: $('shipCity').value.trim(),
+    state: $('shipState').value.trim(),
+    pincode: $('shipPincode').value.trim()
+  };
+}
+function addressesMatch(a, b) {
+  const x = normalizeAddr(a), y = normalizeAddr(b);
+  return x.full_name === y.full_name && x.phone === y.phone && x.address === y.address &&
+    x.city === y.city && x.state === y.state && x.pincode === y.pincode;
+}
+function fillFormFromAddress(a) {
+  $('shipName').value = a.full_name || '';
+  $('shipPhone').value = a.phone || '';
+  $('shipAddress').value = a.address || '';
+  $('shipCity').value = a.city || '';
+  $('shipState').value = a.state || '';
+  $('shipPincode').value = a.pincode || '';
+}
+function updateAddressHighlight() {
+  const fa = currentFormAddress();
+  const m = savedAddresses.find(a => addressesMatch(a, fa));
+  selectedAddressId = m ? m.id : null;
+  document.querySelectorAll('.saved-addr-card').forEach(c => {
+    c.classList.toggle('active', Number(c.dataset.addrId) === selectedAddressId);
+  });
+}
+function renderSavedAddresses() {
+  const wrap = $('savedAddressesWrap'), grid = $('savedAddressesGrid');
+  if (!wrap || !grid) return;
+  if (!savedAddresses.length) { wrap.style.display = 'block'; grid.innerHTML = ''; return; }
+  wrap.style.display = 'block';
+  let h = '';
+  savedAddresses.forEach(a => {
+    h += '<div class="saved-addr-card" data-addr-id="' + a.id + '">' +
+      '<span class="saved-addr-label">' + esc(a.label || 'Address') + '</span>' +
+      '<strong>' + esc(a.full_name) + '</strong>' +
+      esc(a.phone) + '<br>' + esc(a.address) + ', ' + esc(a.city) + ', ' + esc(a.state) + ' — ' + esc(a.pincode) +
+    '</div>';
+  });
+  grid.innerHTML = h;
+  grid.querySelectorAll('.saved-addr-card').forEach(c => {
+    c.addEventListener('click', () => {
+      const id = Number(c.dataset.addrId);
+      const addr = savedAddresses.find(x => x.id === id);
+      if (!addr) return;
+      fillFormFromAddress(addr);
+      selectedAddressId = id;
+      updateAddressHighlight();
+    });
+  });
+  updateAddressHighlight();
+}
+async function loadSavedAddresses(uid) {
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/addresses?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc', {
+      headers: await getSupabaseHeaders()
+    });
+    if (!r.ok) return;
+    const rows = await r.json();
+    savedAddresses = Array.isArray(rows) ? rows : [];
+    renderSavedAddresses();
+    const fa = currentFormAddress();
+    const empty = !Object.values(fa).some(v => v.length > 0);
+    if (savedAddresses.length && empty) {
+      fillFormFromAddress(savedAddresses[0]);
+      selectedAddressId = savedAddresses[0].id;
+      updateAddressHighlight();
+    }
+  } catch (e) { console.warn('Saved addresses load failed:', e); }
+}
+
+/* ============ NEW ADDRESS MODAL ============ */
+function openNewAddressModal() {
+  const m = $('newAddressModal');
+  $('newAddressForm').reset();
+  $('newAddrLabel').value = 'Home';
+  $('newAddrStatus').textContent = '';
+  $('newAddrStatus').className = 'form-status';
+  document.querySelectorAll('#labelChips .label-chip').forEach(c => c.classList.toggle('active', c.dataset.label === 'Home'));
+  if ($('shipName').value.trim()) $('newAddrName').value = $('shipName').value.trim();
+  if ($('shipPhone').value.trim()) $('newAddrPhone').value = $('shipPhone').value.trim();
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('newAddrName').focus(), 150);
+}
+function closeNewAddressModal() {
+  $('newAddressModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+$('newAddressBtn')?.addEventListener('click', openNewAddressModal);
+$('newAddressClose')?.addEventListener('click', closeNewAddressModal);
+$('newAddressCancel')?.addEventListener('click', closeNewAddressModal);
+$('newAddressModal')?.addEventListener('click', e => { if (e.target === $('newAddressModal')) closeNewAddressModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('newAddressModal').classList.contains('open')) closeNewAddressModal();
+});
+document.querySelectorAll('#labelChips .label-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#labelChips .label-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    $('newAddrLabel').value = chip.dataset.label;
+  });
+});
+$('newAddressForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const st = $('newAddrStatus'), btn = $('newAddressSubmit');
+  const label = ($('newAddrLabel').value.trim() || 'Home').slice(0, 20);
+  const full_name = $('newAddrName').value.trim();
+  const phone = $('newAddrPhone').value.trim();
+  const address = $('newAddrLine').value.trim();
+  const city = $('newAddrCity').value.trim();
+  const state = $('newAddrState').value.trim();
+  const pincode = $('newAddrPincode').value.trim();
+  if (!full_name) { st.textContent = 'Please enter full name'; st.className = 'form-status err'; return; }
+  if (!/^[6-9][0-9]{9}$/.test(phone)) { st.textContent = 'Enter valid 10-digit phone'; st.className = 'form-status err'; return; }
+  if (address.length < 10) { st.textContent = 'Enter complete address'; st.className = 'form-status err'; return; }
+  if (!city) { st.textContent = 'Enter city'; st.className = 'form-status err'; return; }
+  if (!state) { st.textContent = 'Enter state'; st.className = 'form-status err'; return; }
+  if (!/^[1-9][0-9]{5}$/.test(pincode)) { st.textContent = 'Enter valid 6-digit pincode'; st.className = 'form-status err'; return; }
+
+  const newAddr = { label, full_name, phone, address, city, state, pincode };
+  if ($('newAddrSaveAccount').checked && currentUser) {
+    btn.disabled = true; btn.textContent = 'Saving...'; st.textContent = '';
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/addresses', {
+        method: 'POST',
+        headers: { ...(await getSupabaseHeaders()), 'Prefer': 'return=representation' },
+        body: JSON.stringify({ user_id: currentUser.uid, ...newAddr })
+      });
+      if (res.ok) {
+        const rows = await res.json(), created = Array.isArray(rows) ? rows[0] : rows;
+        if (created) savedAddresses.unshift(created);
+        else await loadSavedAddresses(currentUser.uid);
+      }
+    } catch (err) { console.warn('Save address error:', err); }
+    finally { btn.disabled = false; btn.textContent = 'Use This Address'; }
+  }
+  fillFormFromAddress(newAddr);
+  renderSavedAddresses();
+  updateAddressHighlight();
+  closeNewAddressModal();
+});
+['shipName','shipPhone','shipAddress','shipCity','shipState','shipPincode'].forEach(id => {
+  const el = $(id);
+  if (el) { el.addEventListener('input', updateAddressHighlight); el.addEventListener('change', updateAddressHighlight); }
+});
+
+/* ============ CART LOGIC ============ */
+function readCartRaw() {
+  const raw = localStorage.getItem('gimpz_cart') || localStorage.getItem('cart');
+  if (!raw) return [];
+  try {
+    const p = JSON.parse(raw);
+    if (Array.isArray(p)) return p.map(x => ({ id: Number(x.id ?? x.product_id), qty: Number(x.qty ?? x.quantity ?? 1) })).filter(x => x.id && x.qty > 0);
+    if (p && typeof p === 'object') return Object.entries(p).map(([k, v]) => ({ id: Number(k), qty: Number(typeof v === 'object' ? (v.qty ?? v.quantity ?? 1) : v) })).filter(x => x.id && x.qty > 0);
+  } catch (e) {}
+  return [];
+}
+function saveCart(items) {
+  const out = items.map(x => ({ id: x.id, qty: x.qty }));
+  try { localStorage.setItem('gimpz_cart', JSON.stringify(out)); localStorage.setItem('cart', JSON.stringify(out)); } catch (e) {}
+  updateCartBadge();
+}
+function updateCartBadge() {
+  const count = cartItems.reduce((s, x) => s + x.qty, 0);
+  document.querySelectorAll('.cart-badge').forEach(b => { b.textContent = String(count); b.style.display = count > 0 ? 'inline-flex' : 'none'; });
+}
+async function loadProductsForCart(ids) {
+  if (!ids.length) return {};
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/products?id=in.(' + ids.join(',') + ')&select=*', { headers: await getSupabaseHeaders() });
+    if (!r.ok) return {};
+    const rows = await r.json(), map = {};
+    (Array.isArray(rows) ? rows : []).forEach(p => { map[Number(p.id)] = p; });
+    return map;
+  } catch (e) { return {}; }
+}
+function calcSubtotal() {
+  return cartItems.reduce((sum, item) => {
+    const p = productsMap[item.id], price = p ? Number(p.price || p.sale_price || 0) : 0;
+    return sum + price * item.qty;
+  }, 0);
+}
+function renderCart() {
+  const c = $('cartItemsContainer');
+  if (!c) return;
+  if (!cartItems.length) {
+    c.innerHTML = '<div style="text-align:center;padding:28px 12px"><div style="font-size:2.4rem;margin-bottom:8px">🛒</div><h3 style="font-size:1rem;color:#0a2540;margin-bottom:6px">Your cart is empty</h3><p style="color:#64748b;font-size:.88rem;margin-bottom:14px">Add products to get started.</p><a class="btn btn-primary" href="index.html#products">Browse Products</a></div>';
+    updateSummary();
+    return;
+  }
+  let h = '';
+  cartItems.forEach(item => {
+    const p = productsMap[item.id];
+    if (!p) { h += '<div class="cart-item"><div class="cart-item-info"><strong>Product #' + esc(item.id) + '</strong><small>Loading details...</small></div><div class="cart-item-total">—</div></div>'; return; }
+    const price = Number(p.price || p.sale_price || 0);
+    const img = p.image_folder ? ('assets/products/' + encodeURIComponent(p.image_folder) + '/1.jpg') : 'assets/products/placeholder.svg';
+    h += '<div class="cart-item">' +
+      '<img class="cart-item-img" src="' + img + '" alt="' + esc(p.name || 'Product') + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/products/placeholder.svg\'">' +
+      '<div class="cart-item-info"><strong>' + esc(p.name || p.title || 'Product') + '</strong>' + (p.brand ? '<small>' + esc(p.brand) + '</small>' : '') +
+        '<div class="qty-controls"><button type="button" class="qty-btn" data-dec="' + p.id + '">−</button><span>' + item.qty + '</span><button type="button" class="qty-btn" data-inc="' + p.id + '">+</button></div>' +
+      '</div>' +
+      '<div class="cart-item-total"><div>' + formatPrice(price * item.qty) + '</div><button type="button" class="cart-item-remove" data-remove="' + p.id + '">Remove</button></div>' +
+    '</div>';
+  });
+  c.innerHTML = h;
+  c.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.inc), 1)));
+  c.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.dec), -1)));
+  c.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.remove), -9999)));
+  updateSummary();
+}
+function changeQty(id, delta) {
+  const item = cartItems.find(x => x.id === id);
+  if (!item) return;
+  if (delta === -9999) cartItems = cartItems.filter(x => x.id !== id);
+  else { item.qty += delta; if (item.qty <= 0) cartItems = cartItems.filter(x => x.id !== id); }
+  saveCart(cartItems);
+  renderCart();
+}
+function updateSummary() {
+  const subtotal = calcSubtotal();
+  const discount = calcDiscount(subtotal);
+  const shipping = subtotal > 0 && (subtotal - discount) < 499 ? 49 : 0;
+  const total = Math.max(0, subtotal - discount) + shipping;
+
+  $('sumSubtotal').textContent = formatPrice(subtotal);
+
+  const dRow = $('sumDiscountRow');
+  if (discount > 0) {
+    dRow.style.display = 'flex';
+    $('sumDiscount').textContent = '−' + formatPrice(discount);
+  } else {
+    dRow.style.display = 'none';
+  }
+
+  $('sumShipping').textContent = shipping === 0 ? 'FREE' : formatPrice(shipping);
+  $('sumTotal').textContent = formatPrice(total);
+
+  const btn = $('placeOrderBtn');
+  if (btn) btn.disabled = !(currentUser && currentUser.emailVerified && cartItems.length > 0 && subtotal > 0);
+}
+async function initCart() {
+  cartItems = readCartRaw();
+  const ids = cartItems.map(x => x.id);
+  productsMap = await loadProductsForCart(ids);
+
+  try {
+    const rawCoupon = localStorage.getItem('gimpz_coupon');
+    if (rawCoupon) appliedCoupon = JSON.parse(rawCoupon);
+  } catch (e) {}
+  showAppliedCoupon();
+
+  renderCart();
+}
+
+/* ============ PLACE ORDER ============ */
+$('placeOrderBtn').addEventListener('click', async () => {
+  const btn = $('placeOrderBtn'), st = $('orderStatus');
+  st.textContent = ''; st.className = 'form-status';
+  if (!currentUser || !currentUser.emailVerified) { st.textContent = 'Please sign in first.'; st.className = 'form-status err'; return; }
+  if (!cartItems.length) { st.textContent = 'Your cart is empty.'; st.className = 'form-status err'; return; }
+  const form = $('checkoutForm');
+  if (!form.checkValidity()) { form.reportValidity(); return; }
+
+  const full_name = $('shipName').value.trim();
+  const phone = $('shipPhone').value.trim();
+  const address = $('shipAddress').value.trim();
+  const city = $('shipCity').value.trim();
+  const state = $('shipState').value.trim();
+  const pincode = $('shipPincode').value.trim();
+  const payment_method = $('paymentMethod').value;
+
+  if (!/^[6-9][0-9]{9}$/.test(phone)) { st.textContent = 'Enter valid 10-digit phone'; st.className = 'form-status err'; return; }
+  if (!/^[1-9][0-9]{5}$/.test(pincode)) { st.textContent = 'Enter valid 6-digit pincode'; st.className = 'form-status err'; return; }
+
+  const subtotal = calcSubtotal();
+  const discount = calcDiscount(subtotal);
+  const shipping = subtotal < 499 ? 49 : 0;
+  const total = Math.max(0, subtotal - discount) + shipping;
+  const orderNumber = 'GZ' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 90 + 10);
+
+  btn.disabled = true;
+  btn.textContent = 'Placing order...';
+
+  try {
+    const headers = await getSupabaseHeaders();
+
+    const orderPayload = {
+      user_id: currentUser.uid,
+      order_number: orderNumber,
+      status: 'Pending',
+      payment_method,
+      subtotal,
+      shipping,
+      discount,
+      coupon_code: appliedCoupon ? appliedCoupon.code : null,
+      total,
+      customer_name: full_name,
+      full_name,
+      phone,
+      address,
+      city,
+      state,
+      pincode,
+      email: currentUser.email || null
+    };
+
+    const orderRes = await fetch(SB_URL + '/rest/v1/orders', {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=representation' },
+      body: JSON.stringify(orderPayload)
+    });
+    if (!orderRes.ok) { const txt = await orderRes.text(); throw new Error('Order create failed: ' + txt); }
+    const orderRows = await orderRes.json();
+    const createdOrder = Array.isArray(orderRows) ? orderRows[0] : orderRows;
+    if (!createdOrder || !createdOrder.id) throw new Error('No order ID returned');
+
+    const itemPayloads = cartItems.map(item => {
+      const p = productsMap[item.id] || {};
+      const price = Number(p.price || p.sale_price || 0);
+      return {
+        order_id: createdOrder.id,
+        product_id: p.id || item.id,
+        product_name: p.name || p.title || ('Product #' + item.id),
+        product_brand: p.brand || null,
+        image_folder: p.image_folder || null,
+        price,
+        price_at_time: price,
+        quantity: item.qty,
+        line_total: price * item.qty
+      };
+    });
+
+    const itemsRes = await fetch(SB_URL + '/rest/v1/order_items', {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=minimal' },
+      body: JSON.stringify(itemPayloads)
+    });
+    if (!itemsRes.ok) { const txt = await itemsRes.text(); throw new Error('Order items failed: ' + txt); }
+
+    if (appliedCoupon && appliedCoupon.id) {
+      try {
+        const curUsed = 0;
+        await fetch(SB_URL + '/rest/v1/coupons?id=eq.' + appliedCoupon.id, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ times_used: 1 })
+        });
+      } catch (e) {}
+      localStorage.removeItem('gimpz_coupon');
+    }
+
+    cartItems = [];
+    saveCart(cartItems);
+
+    st.textContent = '✓ Order placed! Redirecting...';
+    st.className = 'form-status ok';
+    setTimeout(() => { window.location.href = 'order-success.html?order=' + encodeURIComponent(orderNumber); }, 700);
+  } catch (err) {
+    console.error(err);
+    st.textContent = 'Could not place order. Please try again.';
+    st.className = 'form-status err';
+    btn.disabled = false;
+    btn.textContent = 'Place Order';
+  }
+});
+
+/* ============ AUTH STATE ============ */
+onAuthStateChanged(auth, async u => {
+  currentUser = u;
+  const n = $('authNotice');
+  if (u && u.emailVerified) {
+    if (n) n.style.display = 'none';
+    await loadSavedAddresses(u.uid);
+    await initCart();
+  } else {
+    if (n) n.style.display = 'block';
+    savedAddresses = [];
+    renderSavedAddresses();
+  }
+  updateSummary();
+});
+
+window.addEventListener('storage', () => { initCart(); });
+initCart();
 </script>
 </body>
 </html>
