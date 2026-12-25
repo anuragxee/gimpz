@@ -117,6 +117,8 @@
     saveWishlist(list);
     document.querySelectorAll('[data-wishlist-id="' + id + '"]').forEach(function (btn) {
       btn.classList.toggle('active', added);
+      btn.setAttribute('aria-pressed', added ? 'true' : 'false');
+      btn.setAttribute('aria-label', added ? 'Remove from wishlist' : 'Add to wishlist');
       var svg = btn.querySelector('svg');
       if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
     });
@@ -305,7 +307,7 @@
             summary.innerHTML =
               '<div class="review-avg-block">' +
                 '<span class="review-avg-num">' + avg.toFixed(1) + '</span>' +
-                '<div class="review-avg-stars">' + starHtml(Math.round(avg)) + '</div>' +
+                '<div class="review-avg-stars" aria-hidden="true">' + starHtml(Math.round(avg)) + '</div>' +
                 '<span class="review-avg-count">' + rows.length + ' review' + (rows.length === 1 ? '' : 's') + '</span>' +
               '</div>';
           } else {
@@ -321,10 +323,10 @@
           var initial = (r.user_name || '?').charAt(0).toUpperCase();
           html += '<div class="review-card">' +
             '<div class="review-head">' +
-              '<div class="review-avatar">' + initial + '</div>' +
+              '<div class="review-avatar" aria-hidden="true">' + initial + '</div>' +
               '<div class="review-meta">' +
                 '<strong>' + esc(r.user_name) + '</strong>' +
-                '<div class="review-stars">' + starHtml(r.rating) + '</div>' +
+                '<div class="review-stars" aria-label="' + (Number(r.rating) || 0) + ' out of 5 stars">' + starHtml(r.rating) + '</div>' +
               '</div>' +
               '<div class="review-date">' + formatDateShort(r.created_at) + '</div>' +
             '</div>' +
@@ -341,7 +343,7 @@
   function starHtml(n) {
     var full = Math.max(0, Math.min(5, Math.round(n || 0)));
     var out = '';
-    for (var i = 0; i < 5; i++) out += '<span class="star ' + (i < full ? 'full' : '') + '">★</span>';
+    for (var i = 0; i < 5; i++) out += '<span class="star ' + (i < full ? 'full' : '') + '" aria-hidden="true">★</span>';
     return out;
   }
   function formatDateShort(iso) {
@@ -518,7 +520,7 @@
   function renderSearchEmpty(q) {
     var dd = searchState.dropdown;
     if (!dd) return;
-    dd.innerHTML = '<div class="search-empty"><div class="search-empty-icon">🔍</div><div>No products found for "<b>' + esc(q) + '</b>"</div></div>';
+    dd.innerHTML = '<div class="search-empty"><div class="search-empty-icon" aria-hidden="true">🔍</div><div>No products found for "<b>' + esc(q) + '</b>"</div></div>';
     dd.style.display = 'block';
   }
   function highlightMatch(text, query) {
@@ -779,8 +781,8 @@
     var rating = typeof p.rating === 'number' ? p.rating : parseFloat(p.rating || 4.5);
     var wished = isWishlisted(p.id);
     return '<article class="product-card">' +
-      '<button class="wishlist-btn' + (wished ? ' active' : '') + '" data-wishlist-id="' + p.id + '" type="button" aria-label="Wishlist">' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + (wished ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<button class="wishlist-btn' + (wished ? ' active' : '') + '" data-wishlist-id="' + p.id + '" type="button" aria-label="' + (wished ? 'Remove from wishlist' : 'Add to wishlist') + '" aria-pressed="' + (wished ? 'true' : 'false') + '">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + (wished ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>' +
         '</svg>' +
       '</button>' +
@@ -792,7 +794,7 @@
         '<div class="product-card-body">' +
           '<span class="product-brand">' + esc(p.brand) + '</span>' +
           '<h3 class="product-name">' + esc(p.name) + '</h3>' +
-          '<div class="product-rating"><span class="rating-pill">' + rating.toFixed(1) + ' ★</span></div>' +
+          '<div class="product-rating"><span class="rating-pill">' + rating.toFixed(1) + ' <span aria-hidden="true">★</span></span></div>' +
           '<div class="product-price-row">' +
             '<span class="price">' + fmtPrice(p.price) + '</span>' +
             (p.mrp > p.price ? '<span class="mrp">' + fmtPrice(p.mrp) + '</span>' : '') +
@@ -903,15 +905,15 @@
         '<div class="pd-info">' +
           '<div class="pd-brand-row">' +
             '<span class="pd-brand">' + esc(p.brand) + '</span>' +
-            '<button class="pd-wishlist-btn' + (wished ? ' active' : '') + '" data-wishlist-id="' + p.id + '" type="button" aria-label="Add to wishlist">' +
-              '<svg viewBox="0 0 24 24" width="20" height="20" fill="' + (wished ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<button class="pd-wishlist-btn' + (wished ? ' active' : '') + '" data-wishlist-id="' + p.id + '" type="button" aria-label="' + (wished ? 'Remove from wishlist' : 'Add to wishlist') + '" aria-pressed="' + (wished ? 'true' : 'false') + '">' +
+              '<svg viewBox="0 0 24 24" width="20" height="20" fill="' + (wished ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
                 '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>' +
               '</svg>' +
             '</button>' +
           '</div>' +
           '<h1 class="pd-title">' + esc(p.name) + '</h1>' +
           '<div class="pd-rating">' +
-            '<span class="rating-pill">' + rating.toFixed(1) + ' ★</span>' +
+            '<span class="rating-pill">' + rating.toFixed(1) + ' <span aria-hidden="true">★</span></span>' +
             '<span class="pd-stock">' + (p.stock > 0 ? 'In Stock' : 'Out of Stock') + '</span>' +
           '</div>' +
           '<div class="pd-price">' +
@@ -934,7 +936,9 @@
     detectProductImages(p, function (url, idx) {
       detected.push(url);
       var btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'pd-thumb' + (detected.length === 1 ? ' active' : '');
+      btn.setAttribute('aria-label', 'View image ' + detected.length);
       btn.innerHTML = '<img src="' + url + '" alt="" loading="lazy">';
       btn.addEventListener('click', function () {
         if (mainImg) mainImg.src = url;
@@ -1025,12 +1029,12 @@
           '<p class="cart-item-brand">' + esc(item.brand || '') + '</p>' +
           '<p class="cart-item-price">' + fmtPrice(item.price) + '</p></div>' +
         '<div class="cart-item-qty">' +
-          '<button class="qty-btn" data-id="' + item.id + '" data-delta="-1">−</button>' +
+          '<button class="qty-btn" data-id="' + item.id + '" data-delta="-1" aria-label="Decrease quantity">−</button>' +
           '<span class="qty-num">' + item.qty + '</span>' +
-          '<button class="qty-btn" data-id="' + item.id + '" data-delta="1">+</button>' +
+          '<button class="qty-btn" data-id="' + item.id + '" data-delta="1" aria-label="Increase quantity">+</button>' +
         '</div>' +
         '<div class="cart-item-total">' + fmtPrice(lineTotal) + '</div>' +
-        '<button class="cart-item-remove" data-id="' + item.id + '">×</button>' +
+        '<button class="cart-item-remove" data-id="' + item.id + '" aria-label="Remove item"><span aria-hidden="true">×</span></button>' +
       '</div>';
     });
     list.innerHTML = html;
@@ -1354,11 +1358,11 @@
     var overlay = document.createElement('div');
     overlay.className = 'img-zoom-overlay';
     overlay.innerHTML =
-      '<button class="img-zoom-close" aria-label="Close">×</button>' +
+      '<button class="img-zoom-close" aria-label="Close"><span aria-hidden="true">×</span></button>' +
       '<div class="img-zoom-hint">Pinch or scroll to zoom · Tap outside to close</div>' +
       '<img src="' + src + '" class="img-zoom-img" alt="Zoomed product image">';
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay || e.target.classList.contains('img-zoom-close')) {
+      if (e.target === overlay || e.target.classList.contains('img-zoom-close') || e.target.closest('.img-zoom-close')) {
         overlay.remove();
         document.body.style.overflow = '';
       }
