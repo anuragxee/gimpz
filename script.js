@@ -1,5 +1,6 @@
 /* ============================================================
    GIMPZ — MAIN SCRIPT
+   (guest checkout + everything else)
    ============================================================ */
 (function () {
   'use strict';
@@ -14,13 +15,13 @@
   var MAX_IMAGES_PER_PRODUCT = 10;
 
   var CACHE_KEY = 'gimpz_products_cache_v1';
-  var CACHE_TTL = 30 * 60 * 1000;
+  var CACHE_TTL = 30 * 60 * 1000;   /* 30 min */
 
   var PRODUCTS = [];
   var SAVED_ADDRESSES = [];
   var ACTIVE_COUPON = null;
 
-  /* ============ META / LEGAL / COOKIE / SHARE HELPERS ============ */
+  /* ============ META / LEGAL / COOKIE / BREADCRUMB HELPERS ============ */
   function ensureMetaAndLinks() {
     try {
       if (!document.querySelector('meta[name="author"]')) {
@@ -85,6 +86,29 @@
       });
     } catch (e) {}
   }
+  function ensureBreadcrumb() {
+    try {
+      var path = location.pathname.replace(/\/+$/, '');
+      if (!path || path === '/gimpz' || path.endsWith('/index.html')) return;
+      var has = false;
+      document.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) {
+        if ((s.textContent || '').indexOf('"BreadcrumbList"') !== -1) has = true;
+      });
+      if (has) return;
+      var title = (document.title || 'Page').split('—')[0].trim();
+      var ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://anuragxee.github.io/gimpz/" },
+          { "@type": "ListItem", "position": 2, "name": title, "item": location.href.split('?')[0] }
+        ]
+      });
+      document.head.appendChild(ld);
+    } catch (e) {}
+  }
 
   /* ============ ANALYTICS ============ */
   function track(eventName, params) {
@@ -100,6 +124,7 @@
     });
   }
 
+  /* ============ HELPERS ============ */
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -118,6 +143,7 @@
     };
   }
 
+  /* ============ CACHE ============ */
   function readCache() {
     try {
       var raw = localStorage.getItem(CACHE_KEY);
@@ -132,6 +158,7 @@
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), products: products })); } catch (e) {}
   }
 
+  /* ============ FETCH ============ */
   function fetchProducts() {
     var url = SUPABASE_URL + '/rest/v1/products?select=id,name,brand,category,price,mrp,rating,stock,description,image_folder&active=eq.true&order=id.asc';
     return fetch(url, {
@@ -142,6 +169,7 @@
         if (!Array.isArray(rows)) rows = [];
         PRODUCTS = rows.map(mapRow);
         writeCache(PRODUCTS);
+        console.log('[GIMPZ] Loaded ' + PRODUCTS.length + ' products');
         return PRODUCTS;
       })
       .catch(function (err) { console.error('[GIMPZ] Fetch failed:', err); return []; });
@@ -155,6 +183,7 @@
       .then(function (rows) { if (!Array.isArray(rows) || !rows.length) return null; return mapRow(rows[0]); });
   }
 
+  /* ============ WISHLIST ============ */
   function getWishlist() {
     try { var raw = localStorage.getItem(WISHLIST_KEY); return raw ? JSON.parse(raw) : []; }
     catch (e) { return []; }
@@ -198,6 +227,7 @@
     });
   }
 
+  /* ============ RECENTLY VIEWED ============ */
   function getRecent() {
     try { var raw = localStorage.getItem(RECENT_KEY); return raw ? JSON.parse(raw) : []; }
     catch (e) { return []; }
@@ -229,6 +259,7 @@
     trackViewItemList('Recently Viewed', items);
   }
 
+  /* ============ COUPON ============ */
   function getSavedCoupon() {
     try { var raw = localStorage.getItem(COUPON_KEY); return raw ? JSON.parse(raw) : null; }
     catch (e) { return null; }
@@ -245,7 +276,106 @@
     if (coupon.discount_type === 'flat') return Math.min(coupon.discount_value, subtotal);
     return Math.round(subtotal * coupon.discount_value / 100);
   }
+  function validateCoupon(code, subtotal) {
+    var cleanCode = String(code || '').trim().toUpperCase();
+    if (!cleanCode) return Promise.reject(new Error('Enter a coupon code'));
+    var url = SUPABASE_URL + '/rest/v1/coupons?code=eq.' + encodeURIComponent(cleanCode) + '&active=eq.true&limit=1';
+    return fetch(url, {
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) throw new Error('Invalid coupon code');
+        var c = rows[0];
+        if (c.expires_at && new Date(c.expires_at) < new Date()) throw new Error('This coupon has expired');
+        if (c.max_uses && c.times_used >= c.max_uses) throw new Error('This coupon has reached its limit');
+        if (subtotal < (c.min_order || 0)) {
+          throw new Error('Minimum order ' + fmtPrice(c.min_order) + ' required for this coupon');
+        }
+        return c;
+      });
+  }
+  function applyCoupon() {
+    var input = $('couponInput');
+    var status = $('couponStatus');
+    var btn = $('couponApplyBtn');
+    if (!input || !status) return;
+    var code = input.value.trim();
+    if (!code) { status.textContent = 'Enter a coupon code'; status.className = 'coupon-status err'; return; }
+    btn.disabled = true;
+    btn.textContent = '...';
+    status.textContent = '';
+    var subtotal = cartTotal();
+    validateCoupon(code, subtotal)
+      .then(function (c) {
+        ACTIVE_COUPON = c;
+        saveCoupon(c);
+        status.textContent = '✓ Coupon applied';
+        status.className = 'coupon-status ok';
+        renderCouponUI();
+        updateSummary();
+        track('coupon_applied', { code: c.code, discount: calculateDiscount(c, subtotal) });
+      })
+      .catch(function (err) {
+        ACTIVE_COUPON = null;
+        saveCoupon(null);
+        status.textContent = err.message || 'Could not apply coupon';
+        status.className = 'coupon-status err';
+        renderCouponUI();
+        updateSummary();
+      })
+      .finally(function () {
+        btn.disabled = false;
+        btn.textContent = 'Apply';
+      });
+  }
+  function removeCoupon() {
+    ACTIVE_COUPON = null;
+    saveCoupon(null);
+    var s = $('couponStatus');
+    if (s) { s.textContent = ''; s.className = 'coupon-status'; }
+    var inp = $('couponInput');
+    if (inp) inp.value = '';
+    renderCouponUI();
+    updateSummary();
+  }
+  function renderCouponUI() {
+    var appliedEl = $('couponApplied');
+    var codeEl = $('couponAppliedCode');
+    var inputRow = document.querySelector('.coupon-row');
+    var input = $('couponInput');
+    if (!appliedEl) return;
+    if (ACTIVE_COUPON) {
+      appliedEl.style.display = 'flex';
+      if (codeEl) codeEl.textContent = ACTIVE_COUPON.code;
+      if (inputRow) inputRow.style.display = 'none';
+      if (input) input.value = '';
+    } else {
+      appliedEl.style.display = 'none';
+      if (inputRow) inputRow.style.display = 'flex';
+    }
+  }
+  function initCouponOnCart() {
+    if (!$('couponInput')) return;
+    ACTIVE_COUPON = getSavedCoupon();
+    renderCouponUI();
+    var btn = $('couponApplyBtn');
+    var inp = $('couponInput');
+    var rm = $('couponRemoveBtn');
+    if (btn) btn.addEventListener('click', applyCoupon);
+    if (inp) inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); }
+    });
+    if (rm) rm.addEventListener('click', removeCoupon);
+    if (ACTIVE_COUPON) {
+      var subtotal = cartTotal();
+      if (subtotal < (ACTIVE_COUPON.min_order || 0)) {
+        removeCoupon();
+      }
+    }
+  }
 
+  /* ============ REVIEWS ============ */
   function loadReviews(productId) {
     var section = $('reviewsSection');
     var list = $('reviewsList');
@@ -312,7 +442,7 @@
     } catch (e) { return ''; }
   }
 
-  function setupReviewForm(productId) {
+  function setupReviewForm(productId, productName) {
     var form = $('reviewForm');
     var signedOut = $('reviewSignedOut');
     var signInBtn = $('reviewSignInBtn');
@@ -393,6 +523,7 @@
     });
   }
 
+  /* ============ SEARCH AUTOCOMPLETE ============ */
   var searchState = { input: null, dropdown: null, results: [], activeIndex: -1 };
   function initSearchAutocomplete() {
     var form = document.querySelector('.header-search');
@@ -514,10 +645,123 @@
     searchState.results = [];
   }
 
+  /* ============ ADDRESSES ============ */
   function getUser() {
     try { var raw = localStorage.getItem('gimpz_user'); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
+  function loadAddresses(uid) {
+    if (!uid) return Promise.resolve([]);
+    return fetch(SUPABASE_URL + '/rest/v1/addresses?user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc', {
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) rows = [];
+        SAVED_ADDRESSES = rows;
+        renderSavedAddresses();
+        return rows;
+      })
+      .catch(function () { return []; });
+  }
+  function renderSavedAddresses() {
+    var section = $('savedAddressesSection');
+    var list = $('savedAddressesList');
+    var heading = $('addressFormHeading');
+    if (!section || !list) return;
+    if (!SAVED_ADDRESSES.length) {
+      section.style.display = 'none';
+      if (heading) heading.style.display = 'block';
+      return;
+    }
+    section.style.display = 'block';
+    if (heading) heading.style.display = 'block';
+    var html = '';
+    SAVED_ADDRESSES.forEach(function (a) {
+      html += '<button type="button" class="saved-address-card" data-address-id="' + a.id + '">' +
+        '<div class="saved-address-label">🏠 ' + esc(a.label || 'Address') + '</div>' +
+        '<div class="saved-address-body"><strong>' + esc(a.full_name) + '</strong><span> · ' + esc(a.phone) + '</span><br>' +
+        esc(a.address) + ', ' + esc(a.city) + ', ' + esc(a.state) + ' — ' + esc(a.pincode) + '</div>' +
+      '</button>';
+    });
+    list.innerHTML = html;
+    list.querySelectorAll('[data-address-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = parseInt(btn.getAttribute('data-address-id'), 10);
+        var a = SAVED_ADDRESSES.find(function (x) { return x.id === id; });
+        if (!a) return;
+        fillAddressForm(a);
+        list.querySelectorAll('.saved-address-card').forEach(function (c) { c.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+    if (SAVED_ADDRESSES.length) {
+      fillAddressForm(SAVED_ADDRESSES[0]);
+      var first = list.querySelector('.saved-address-card');
+      if (first) first.classList.add('active');
+    }
+  }
+  function fillAddressForm(a) {
+    var set = function (id, v) { var el = $(id); if (el) el.value = v || ''; };
+    set('cname', a.full_name); set('cphone', a.phone); set('caddress', a.address);
+    set('ccity', a.city); set('cstate', a.state); set('cpincode', a.pincode);
+    var label = $('addressLabel'); if (label) label.value = '';
+  }
+  function saveAddressToDb(user, name, phone, address, city, state, pincode, label) {
+    if (!user || !user.uid) return Promise.resolve();
+    return fetch(SUPABASE_URL + '/rest/v1/addresses', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({
+        user_id: user.uid, label: (label || 'Home').trim().slice(0, 20) || 'Home',
+        full_name: name, phone: phone, address: address, city: city, state: state, pincode: pincode
+      })
+    }).catch(function (e) { console.warn('Address save failed:', e); });
+  }
+  window.gimpzLoadAddresses = function (uid) { loadAddresses(uid); };
 
+  /* ============ ABANDONED CART ============ */
+  function saveAbandonedCartSnapshot(cart) {
+    var user = getUser();
+    if (!user || !user.uid) return;  // skip for guests
+    if (!cart || !cart.length) return;
+
+    var items = cart.map(function (it) {
+      return { id: it.id, name: it.name, price: Number(it.price) || 0, qty: it.qty, image_folder: it.image_folder || '' };
+    });
+    var subtotal = 0;
+    cart.forEach(function (it) { subtotal += (Number(it.price) || 0) * it.qty; });
+
+    fetch(SUPABASE_URL + '/rest/v1/profiles?id=eq.' + encodeURIComponent(user.uid) + '&select=full_name', {
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var fullName = (rows[0] && rows[0].full_name) || 'there';
+        return fetch(SUPABASE_URL + '/rest/v1/abandoned_carts?on_conflict=user_id', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            user_id: user.uid,
+            email: user.email,
+            name: fullName,
+            items: items,
+            subtotal: subtotal,
+            updated_at: new Date().toISOString(),
+            email_sent: false,
+            email_sent_at: null,
+            recovered: false
+          })
+        });
+      })
+      .catch(function (e) { console.warn('[GIMPZ] Abandoned cart save failed:', e); });
+  }
+
+  /* ============ CART ============ */
   function getCart() {
     try { var raw = localStorage.getItem(CART_KEY); return raw ? JSON.parse(raw) : []; }
     catch (e) { return []; }
@@ -525,6 +769,7 @@
   function saveCart(cart) {
     try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
     updateCartBadge();
+    saveAbandonedCartSnapshot(cart);
   }
   function addToCart(productOrId, qty) {
     qty = qty || 1;
@@ -573,14 +818,15 @@
   function updateCartBadge() {
     var count = cartItemCount();
     document.querySelectorAll('.cart-badge').forEach(function (b) {
-      b.textContent = count;
+      b.textContent = count > 0 ? String(count) : '';
       b.style.display = count > 0 ? 'grid' : 'none';
     });
     document.querySelectorAll('.cart-icon-btn').forEach(function (a) {
-      a.setAttribute('aria-label', 'Shopping Cart ' + count);
+      a.setAttribute('aria-label', count > 0 ? (count + 'Shopping Cart') : 'Shopping Cart');
     });
   }
 
+  /* ============ IMAGES ============ */
   function getCoverImage(p) {
     var folder = p && (p.folder || (p.image_folder ? ('assets/products/' + p.image_folder) : ''));
     return folder ? (folder + '/1.jpg') : 'assets/products/placeholder.svg';
@@ -620,6 +866,7 @@
     next();
   }
 
+  /* ============ PRODUCT CARD ============ */
   function renderProductCard(p) {
     var discount = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
     var cover = getCoverImage(p);
@@ -789,7 +1036,7 @@
     var thumbs = $('pdThumbs');
     var countEl = $('pdImgCount');
     var detected = [];
-    detectProductImages(p, function (url) {
+    detectProductImages(p, function (url, idx) {
       detected.push(url);
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -818,7 +1065,7 @@
     if (wBtn) wBtn.addEventListener('click', function (e) { e.preventDefault(); toggleWishlist(p.id); });
 
     loadReviews(p.id);
-    setupReviewForm(p.id);
+    setupReviewForm(p.id, p.name);
     renderRelatedProducts(p);
     renderRecentlyViewed();
   }
@@ -858,15 +1105,278 @@
     trackViewItemList('Related Products', related);
   }
 
+  /* ============ CART PAGE ============ */
+  function renderCartPage() {
+    var list = $('cartList');
+    if (!list) return;
+    var cart = getCart();
+    if (!cart.length) {
+      list.innerHTML = '<div class="cart-empty"><h2>Your cart is empty</h2><p>Browse our products and add something you like.</p><a class="btn btn-primary" href="index.html">Start Shopping</a></div>';
+      if ($('cartSummary')) $('cartSummary').style.display = 'none';
+      if ($('checkoutBlock')) $('checkoutBlock').style.display = 'none';
+      return;
+    }
+    var html = '';
+    var needsUpgrade = false;
+    cart.forEach(function (item) {
+      if (!item.name || !item.price) {
+        var p = getProduct(item.id);
+        if (p) { item.name = p.name; item.brand = p.brand; item.price = p.price; item.mrp = p.mrp; item.image_folder = p.image_folder; }
+        else { needsUpgrade = true; return; }
+      }
+      var lineTotal = Number(item.price) * item.qty;
+      var cover = item.image_folder ? ('assets/products/' + item.image_folder + '/1.jpg') : 'assets/products/placeholder.svg';
+      html += '<div class="cart-item">' +
+        '<div class="cart-item-img"><img src="' + cover + '" alt="' + esc(item.name) + '" loading="lazy"></div>' +
+        '<div class="cart-item-info"><h3>' + esc(item.name) + '</h3>' +
+          '<p class="cart-item-brand">' + esc(item.brand || '') + '</p>' +
+          '<p class="cart-item-price">' + fmtPrice(item.price) + '</p></div>' +
+        '<div class="cart-item-qty">' +
+          '<button class="qty-btn" data-id="' + item.id + '" data-delta="-1" aria-label="Decrease quantity −">−</button>' +
+          '<span class="qty-num">' + item.qty + '</span>' +
+          '<button class="qty-btn" data-id="' + item.id + '" data-delta="1" aria-label="Increase quantity +">+</button>' +
+        '</div>' +
+        '<div class="cart-item-total">' + fmtPrice(lineTotal) + '</div>' +
+        '<button class="cart-item-remove" data-id="' + item.id + '" aria-label="Remove item ×"><span aria-hidden="true">×</span></button>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+    attachImageFallbacks(list);
+    if (!needsUpgrade) saveCart(cart);
+    list.querySelectorAll('.qty-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = parseInt(btn.getAttribute('data-id'), 10);
+        var d = parseInt(btn.getAttribute('data-delta'), 10);
+        var c = getCart();
+        for (var i = 0; i < c.length; i++) if (c[i].id === id) { c[i].qty = Math.max(1, c[i].qty + d); break; }
+        saveCart(c);
+        renderCartPage();
+        if (ACTIVE_COUPON) {
+          var st = cartTotal();
+          if (st < (ACTIVE_COUPON.min_order || 0)) removeCoupon();
+          else updateSummary();
+        }
+      });
+    });
+    list.querySelectorAll('.cart-item-remove').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        removeFromCart(parseInt(btn.getAttribute('data-id'), 10));
+        renderCartPage();
+        if (ACTIVE_COUPON) {
+          var st = cartTotal();
+          if (st < (ACTIVE_COUPON.min_order || 0)) removeCoupon();
+          else updateSummary();
+        }
+      });
+    });
+    updateSummary();
+    track('begin_checkout', {
+      currency: 'INR', value: cartTotal(),
+      items: cart.map(function (it) {
+        return { item_id: String(it.id), item_name: it.name, item_brand: it.brand || '', price: Number(it.price) || 0, quantity: it.qty };
+      })
+    });
+  }
+
+  function updateSummary() {
+    var sub = $('sumSubtotal'), total = $('sumTotal');
+    var discountRow = $('sumDiscountRow'), discountEl = $('sumDiscount');
+    if (!sub || !total) return;
+    var s = cartTotal();
+    var discount = ACTIVE_COUPON ? calculateDiscount(ACTIVE_COUPON, s) : 0;
+    var afterDiscount = Math.max(0, s - discount);
+    var ship = afterDiscount > 0 && afterDiscount < 499 ? 49 : 0;
+    sub.textContent = fmtPrice(s);
+    if (discount > 0 && discountRow && discountEl) {
+      discountRow.style.display = 'flex';
+      discountEl.textContent = '− ' + fmtPrice(discount);
+    } else if (discountRow) {
+      discountRow.style.display = 'none';
+    }
+    if ($('sumShipping')) $('sumShipping').textContent = ship === 0 ? 'FREE' : fmtPrice(ship);
+    total.textContent = fmtPrice(afterDiscount + ship);
+  }
+
+  function generateOrderNumber() {
+    var d = new Date();
+    var stamp = d.getFullYear().toString().slice(-2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+    return 'GIMPZ-' + stamp + '-' + Math.floor(Math.random() * 9000 + 1000);
+  }
+
+  /* ============ CHECKOUT (guest + signed-in) ============ */
+  function setupCheckout() {
+    var form = $('checkoutForm');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cart = getCart();
+      if (!cart.length) { showToast('Cart is empty'); return; }
+
+      var user = getUser();  // optional — guest allowed
+
+      var name = form.cname.value.trim();
+      var phone = form.cphone.value.trim();
+      var guestEmail = (form.cemail && form.cemail.value ? form.cemail.value.trim().toLowerCase() : '');
+      var address = form.caddress.value.trim();
+      var city = form.ccity.value.trim();
+      var state = form.cstate.value.trim();
+      var pincode = form.cpincode.value.trim();
+      var payment = form.cpayment.value;
+      var label = (form.addressLabel && form.addressLabel.value) ? form.addressLabel.value.trim() : '';
+
+      // Validation
+      if (!name || name.length < 2) { alert('Enter your name'); return; }
+      if (!/^[6-9][0-9]{9}$/.test(phone)) { alert('Enter valid mobile number'); return; }
+      if (!guestEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail)) { alert('Enter a valid email address'); return; }
+      if (address.length < 10) { alert('Enter full address'); return; }
+      if (!/^[A-Za-z\s]{3,}$/.test(city)) { alert('Enter valid city'); return; }
+      if (!/^[A-Za-z\s]{3,}$/.test(state)) { alert('Enter valid state'); return; }
+      if (!/^[1-9][0-9]{5}$/.test(pincode)) { alert('Enter valid pincode'); return; }
+
+      var orderNo = generateOrderNumber();
+      var subtotal = 0, items = [];
+      cart.forEach(function (item) {
+        var price = Number(item.price) || 0;
+        var lt = price * item.qty;
+        subtotal += lt;
+        items.push({
+          product_id: item.id, product_name: item.name || ('Product #' + item.id),
+          product_brand: item.brand || '', image_folder: item.image_folder || '',
+          quantity: item.qty, price_at_time: price, line_total: lt
+        });
+      });
+
+      var discountAmount = ACTIVE_COUPON ? calculateDiscount(ACTIVE_COUPON, subtotal) : 0;
+      var afterDiscount = Math.max(0, subtotal - discountAmount);
+      var shipping = afterDiscount > 0 && afterDiscount < 499 ? 49 : 0;
+      var total = afterDiscount + shipping;
+
+      var btn = $('placeOrderBtn'), statusEl = $('orderStatus');
+      btn.disabled = true;
+      btn.textContent = 'Placing order...';
+
+      var customerEmail = user && user.email ? user.email : guestEmail;
+
+      var orderPayload = {
+        order_number: orderNo,
+        user_id: user && user.uid ? user.uid : null,
+        customer_name: name,
+        phone: phone,
+        email: customerEmail,
+        address: address,
+        city: city,
+        state: state,
+        pincode: pincode,
+        payment_method: payment,
+        subtotal: subtotal,
+        shipping: shipping,
+        total: total,
+        status: 'Pending',
+        coupon_code: ACTIVE_COUPON ? ACTIVE_COUPON.code : null,
+        discount_amount: discountAmount
+      };
+
+      fetch(SUPABASE_URL + '/rest/v1/orders', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify(orderPayload)
+      })
+        .then(function (r) { if (!r.ok) return r.text().then(function () { throw new Error('Order failed'); }); return r.json(); })
+        .then(function (rows) {
+          var orderId = rows[0] && rows[0].id;
+          if (!orderId) throw new Error('No order id');
+          return fetch(SUPABASE_URL + '/rest/v1/order_items', {
+            method: 'POST',
+            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+            body: JSON.stringify(items.map(function (it) {
+              return { order_id: orderId, product_id: it.product_id, product_name: it.product_name, product_brand: it.product_brand, image_folder: it.image_folder, quantity: it.quantity, price_at_time: it.price_at_time, line_total: it.line_total };
+            }))
+          }).then(function () { return orderId; });
+        })
+        .then(function () {
+          if (ACTIVE_COUPON) {
+            var newCount = (ACTIVE_COUPON.times_used || 0) + 1;
+            fetch(SUPABASE_URL + '/rest/v1/coupons?id=eq.' + ACTIVE_COUPON.id, {
+              method: 'PATCH',
+              headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+              body: JSON.stringify({ times_used: newCount })
+            }).catch(function () {});
+          }
+          track('purchase', {
+            transaction_id: orderNo, currency: 'INR', value: total, shipping: shipping, tax: 0,
+            coupon: ACTIVE_COUPON ? ACTIVE_COUPON.code : undefined,
+            items: items.map(function (it) {
+              return { item_id: String(it.product_id), item_name: it.product_name, item_brand: it.product_brand || '', price: Number(it.price_at_time) || 0, quantity: it.quantity };
+            })
+          });
+          if (label && user && user.uid) {
+            return saveAddressToDb(user, name, phone, address, city, state, pincode, label);
+          }
+        })
+        .then(function () {
+          // Clear abandoned cart (only for signed-in)
+          if (!user || !user.uid) return;
+          fetch(SUPABASE_URL + '/rest/v1/abandoned_carts?user_id=eq.' + encodeURIComponent(user.uid), {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
+          }).catch(function () {});
+        })
+        .then(function () {
+          try { localStorage.setItem('gimpz_last_order', JSON.stringify({ orderNumber: orderNo, total: total, name: name, email: customerEmail })); } catch (err) {}
+          ACTIVE_COUPON = null;
+          saveCoupon(null);
+          clearCart();
+          window.location.href = 'order-success.html';
+        })
+        .catch(function (err) {
+          console.error('[GIMPZ] Order failed:', err);
+          if (statusEl) { statusEl.textContent = 'Order failed. Please try again.'; statusEl.className = 'form-status err'; }
+          btn.disabled = false;
+          btn.textContent = 'Place Order →';
+        });
+    });
+  }
+
+  function renderOrderSuccess() {
+    var container = $('orderSuccessContent');
+    if (!container) return;
+    try {
+      var raw = localStorage.getItem('gimpz_last_order');
+      if (raw) {
+        var d = JSON.parse(raw);
+        if ($('orderCustomerName') && d.name) $('orderCustomerName').textContent = d.name;
+        if ($('orderTotalAmount') && d.total) $('orderTotalAmount').textContent = fmtPrice(d.total);
+        if ($('orderSuccessNumber') && d.orderNumber) $('orderSuccessNumber').textContent = d.orderNumber;
+      }
+    } catch (e) {}
+  }
+
+  function prefetchCart() {
+    if (document.querySelector('link[data-prefetch="cart"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'prefetch'; link.href = 'cart.html'; link.setAttribute('data-prefetch', 'cart');
+    document.head.appendChild(link);
+  }
+
+  window.gimpzRenderGrid = renderGrid;
+  window.gimpzFindProduct = function (id) {
+    for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    return null;
+  };
+  window.gimpzAllProducts = function () { return PRODUCTS; };
+
+  /* ============ INIT ============ */
   function init() {
     ensureMetaAndLinks();
     ensureLegalFooterLinks();
     initCookieConsent();
+    ensureBreadcrumb();
     updateCartBadge();
     updateWishlistBadge();
-
     var detailContainer = $('productDetail');
+
     if (detailContainer) {
+      prefetchCart();
       var params = new URLSearchParams(window.location.search);
       var id = parseInt(params.get('id'), 10);
       if (!id) { detailContainer.innerHTML = '<p style="text-align:center;padding:60px 20px;">No product specified. <a href="index.html" style="color:#2563eb;">Back to store</a></p>'; return; }
@@ -886,8 +1396,19 @@
           if (!getProduct(p.id)) PRODUCTS.push(p);
           renderProductDetail(p);
         })
-        .catch(function () { detailContainer.innerHTML = '<p style="text-align:center;padding:60px 20px;">Could not load product. <a href="index.html" style="color:#2563eb;">Back to store</a></p>'; });
+        .catch(function (err) { console.error('[GIMPZ] Product fetch failed:', err); detailContainer.innerHTML = '<p style="text-align:center;padding:60px 20px;">Could not load product. <a href="index.html" style="color:#2563eb;">Back to store</a></p>'; });
       fetchProducts();
+      return;
+    }
+
+    if ($('cartList')) {
+      var cachedCart = readCache();
+      if (cachedCart) { PRODUCTS = cachedCart; renderCartPage(); } else { renderCartPage(); }
+      fetchProducts().then(function () { renderCartPage(); });
+      var u = getUser();
+      if (u && u.uid) loadAddresses(u.uid);
+      initCouponOnCart();
+      setupCheckout();
       return;
     }
 
@@ -934,30 +1455,10 @@
     });
   }
 
-  function renderOrderSuccess() {
-    var container = $('orderSuccessContent');
-    if (!container) return;
-    try {
-      var raw = localStorage.getItem('gimpz_last_order');
-      if (raw) {
-        var d = JSON.parse(raw);
-        if ($('orderCustomerName') && d.name) $('orderCustomerName').textContent = d.name;
-        if ($('orderTotalAmount') && d.total) $('orderTotalAmount').textContent = fmtPrice(d.total);
-        if ($('orderSuccessNumber') && d.orderNumber) $('orderSuccessNumber').textContent = d.orderNumber;
-      }
-    } catch (e) {}
-  }
-
-  window.gimpzRenderGrid = renderGrid;
-  window.gimpzFindProduct = function (id) {
-    for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
-    return null;
-  };
-  window.gimpzAllProducts = function () { return PRODUCTS; };
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
+  /* ============ IMAGE ZOOM ============ */
   function openImageZoom(src) {
     var existing = document.querySelector('.img-zoom-overlay');
     if (existing) existing.remove();
@@ -988,14 +1489,16 @@
     if (img && img.src) openImageZoom(img.src);
   });
 
+  /* ============ PWA — Register Service Worker ============ */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js')
-        .then(function () {})
-        .catch(function () {});
+        .then(function () { console.log('[GIMPZ] PWA service worker ready'); })
+        .catch(function (err) { console.log('[GIMPZ] SW registration skipped:', err.message); });
     });
   }
 
+  /* ============ PWA — Install Prompt ============ */
   var deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
@@ -1006,10 +1509,14 @@
   window.gimpzInstallApp = function () {
     if (!deferredInstallPrompt) return false;
     deferredInstallPrompt.prompt();
-    deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; });
+    deferredInstallPrompt.userChoice.then(function (choice) {
+      console.log('[GIMPZ] Install choice:', choice.outcome);
+      deferredInstallPrompt = null;
+    });
     return true;
   };
 
+  /* ============ NEWSLETTER SIGNUP ============ */
   (function () {
     var form = $('newsletterForm');
     if (!form) return;
@@ -1051,15 +1558,23 @@
           status.textContent = result === 'duplicate' ? '✓ You\'re already subscribed!' : '✓ Subscribed! Check your inbox for offers.';
           status.className = 'newsletter-status ok';
           form.reset();
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'newsletter_signup', { email_domain: email.split('@')[1] || '' });
+          }
         })
-        .catch(function () {
+        .catch(function (err) {
+          console.error('[GIMPZ] Newsletter error:', err);
           status.textContent = 'Something went wrong. Try again.';
           status.className = 'newsletter-status err';
         })
-        .finally(function () { btn.disabled = false; btn.textContent = 'Subscribe'; });
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = 'Subscribe';
+        });
     });
   })();
 
+  /* ============ HOVER PREFETCH ============ */
   (function () {
     var prefetched = {};
     function prefetch(href) {
@@ -1079,10 +1594,15 @@
       el.addEventListener('focus', go, { passive: true });
     }
     function scan() {
-      document.querySelectorAll('a[href^="product.html?id="], a[href="cart.html"], a[href="account.html"], a[href="login.html"]').forEach(bind);
+      document.querySelectorAll(
+        'a[href^="product.html?id="], a[href="cart.html"], a[href="account.html"], a[href="login.html"]'
+      ).forEach(bind);
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
-    else scan();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scan);
+    } else {
+      scan();
+    }
     var mo = new MutationObserver(scan);
     mo.observe(document.body, { childList: true, subtree: true });
   })();
