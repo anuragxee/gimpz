@@ -20,6 +20,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://anuragxee.github.io/gimpz/"},{"@type":"ListItem","position":2,"name":"Cart & Checkout","item":"https://anuragxee.github.io/gimpz/cart.html"}]}</script>
 <style>.coupon-block{background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:13px 14px;margin-bottom:16px;transition:.2s}.coupon-block:focus-within{border-color:#93c5fd;background:#f0f7ff}.coupon-label{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:9px}.coupon-label svg{color:#2563eb;flex-shrink:0}.coupon-row{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:4px;transition:.2s}.coupon-row:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}.coupon-row input{flex:1;min-width:0;border:0!important;outline:none!important;background:transparent!important;padding:8px 10px!important;font-size:.84rem;font-weight:600;color:#0a2540;text-transform:uppercase;letter-spacing:.04em;box-shadow:none!important}.coupon-row input::placeholder{color:#94a3b8;font-weight:500;text-transform:none;letter-spacing:0}.coupon-apply-btn{height:34px;padding:0 16px!important;border-radius:8px!important;background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;color:#fff!important;border:none!important;font-size:.78rem!important;font-weight:700!important;white-space:nowrap;cursor:pointer;transition:.18s}.coupon-apply-btn:hover:not(:disabled){background:linear-gradient(135deg,#1d4ed8,#1e40af)!important;transform:translateY(-1px)}.coupon-apply-btn:disabled{opacity:.65;cursor:wait}.coupon-status{font-size:.78rem;font-weight:600;margin:8px 0 0;min-height:1em}.coupon-status.ok{color:#16a34a}.coupon-status.err{color:#dc2626}.coupon-applied{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ecfdf5;border:1.5px solid #86efac;border-radius:10px;padding:9px 12px}.coupon-applied-tag{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;color:#166534}.coupon-applied-tag code{background:#fff;border:1px solid #86efac;padding:2px 7px;border-radius:6px;font-size:.78rem;letter-spacing:.05em;color:#15803d}.coupon-remove-btn{width:26px;height:26px;border-radius:7px;border:0;background:#dcfce7;color:#166534;font-size:1rem;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.15s;flex-shrink:0}.coupon-remove-btn:hover{background:#fee2e2;color:#dc2626}</style>
 </head>
 <body>
@@ -98,7 +99,7 @@
           <p class="coupon-status" id="couponStatus" role="status"></p>
           <div class="coupon-applied" id="couponApplied" style="display:none">
             <span class="coupon-applied-tag" id="couponAppliedTag"></span>
-            <button type="button" class="coupon-remove-btn" id="couponRemoveBtn" aria-label="Remove coupon"><span aria-hidden="true">×</span></button>
+            <button type="button" class="coupon-remove-btn" id="couponRemoveBtn" aria-label="Remove coupon ×"><span aria-hidden="true">×</span></button>
           </div>
         </div>
 
@@ -563,9 +564,9 @@ function renderCart() {
     h += '<div class="cart-item">' +
       '<img class="cart-item-img" src="' + img + '" alt="' + esc(p.name || 'Product') + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/products/placeholder.svg\'">' +
       '<div class="cart-item-info"><strong>' + esc(p.name || p.title || 'Product') + '</strong>' + (p.brand ? '<small>' + esc(p.brand) + '</small>' : '') +
-        '<div class="qty-controls"><button type="button" class="qty-btn" data-dec="' + p.id + '" aria-label="Decrease quantity">−</button><span>' + item.qty + '</span><button type="button" class="qty-btn" data-inc="' + p.id + '" aria-label="Increase quantity">+</button></div>' +
+        '<div class="qty-controls"><button type="button" class="qty-btn" data-dec="' + p.id + '" aria-label="Decrease quantity −">−</button><span>' + item.qty + '</span><button type="button" class="qty-btn" data-inc="' + p.id + '" aria-label="Increase quantity +">+</button></div>' +
       '</div>' +
-      '<div class="cart-item-total"><div>' + formatPrice(price * item.qty) + '</div><button type="button" class="cart-item-remove" data-remove="' + p.id + '">Remove</button></div>' +
+      '<div class="cart-item-total"><div>' + formatPrice(price * item.qty) + '</div><button type="button" class="cart-item-remove" data-remove="' + p.id + '" aria-label="Remove item ×">Remove</button></div>' +
     '</div>';
   });
   c.innerHTML = h;
