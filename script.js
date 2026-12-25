@@ -65,8 +65,9 @@
       document.head.appendChild(style);
       var b = document.createElement('div');
       b.id = 'gimpzCookieBanner';
-      b.setAttribute('role', 'dialog');
-      b.setAttribute('aria-label', 'Cookie consent');
+b.setAttribute('role', 'dialog');
+b.setAttribute('aria-modal', 'true');
+b.setAttribute('aria-label', 'Cookie consent');
       b.innerHTML = '<div style="flex:1;min-width:220px">We use cookies to improve your shopping experience and analyze traffic. Read our <a href="privacy.html">Privacy Policy</a>.</div>' +
         '<div style="display:flex;gap:8px;flex-shrink:0"><button type="button" id="gimpzCookieAccept">Accept</button><button type="button" id="gimpzCookieDecline">Decline</button></div>';
       document.body.appendChild(b);
