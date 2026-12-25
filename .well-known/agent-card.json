@@ -1,0 +1,8 @@
+{
+  "name": "GIMPZ Store Agent Card",
+  "description": "GIMPZ Indian e-commerce store — products, shipping, returns, and support.",
+  "url": "https://anuragxee.github.io/gimpz/",
+  "version": "1.0.0",
+  "contact": "thegimpzzstore@gmail.com",
+  "capabilities": ["browse_products", "shipping_info", "returns_policy", "contact"]
+}
