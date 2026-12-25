@@ -529,7 +529,7 @@ function saveCart(items) {
 }
 function updateCartBadge() {
   const count = cartItems.reduce((s, x) => s + x.qty, 0);
-  document.querySelectorAll('.cart-badge').forEach(b => { b.textContent = String(count); b.style.display = count > 0 ? 'inline-flex' : 'none'; });
+  document.querySelectorAll('.cart-badge').forEach(b => { b.textContent = String(count); b.style.display = count > 0 ? 'inline-flex' : 'none'; }); document.querySelectorAll('.cart-icon-btn').forEach(a => { a.setAttribute('aria-label', 'Shopping Cart ' + count); });
 }
 async function loadProductsForCart(ids) {
   if (!ids.length) return {};
