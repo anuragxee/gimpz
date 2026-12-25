@@ -194,6 +194,7 @@
     if (tab === 'overview') { loadOverview(); checkStockAlerts(); }
     else if (tab === 'orders') loadOrders();
     else if (tab === 'customers') loadCustomers();
+    else if (tab === 'coupons') loadCoupons();
   }
 
   /* ============ ACTIVITY LOG ============ */
@@ -757,7 +758,7 @@
       if (reg === 'guest' && o.user_id) return false;
       if (search) {
         var hay = ((o.order_number || '') + ' ' + (o.customer_name || '') + ' ' +
-          (o.phone || '') + ' ' + (o.email || '')).toLowerCase();
+          (o.phone || '') + ' ' + (o.email || '') + ' ' + (o.coupon_code || '')).toLowerCase();
         if (hay.indexOf(search) === -1) return false;
       }
       return true;
@@ -776,12 +777,16 @@
     rows.forEach(function (o) {
       var registered = o.user_id ? '<br><small style="color:#16a34a;font-size:.68rem;">✓ Registered</small>' : '<br><small style="color:#94a3b8;font-size:.68rem;">Guest</small>';
       html += '<tr data-id="' + o.id + '">' +
-        '<td><strong>' + esc(o.order_number || '—') + '</strong><br><small style="color:#94a3b8;">' + fmtDate(o.created_at) + '</small></td>' +
+        '<td><strong>' + esc(o.order_number || '—') + '</strong>' +
+          (o.coupon_code ? '<br><small style="color:#16a34a;font-weight:700;">🏷️ ' + esc(o.coupon_code) + '</small>' : '') +
+          '<br><small style="color:#94a3b8;">' + fmtDate(o.created_at) + '</small></td>' +
         '<td>' + esc(o.customer_name || '—') +
           (o.email ? '<br><small style="color:#2563eb;">' + esc(o.email) + '</small>' : '') +
           registered + '</td>' +
         '<td>' + esc(o.phone || '—') + '</td>' +
-        '<td><strong>' + fmtPrice(o.total) + '</strong></td>' +
+        '<td><strong>' + fmtPrice(o.total) + '</strong>' +
+          (Number(o.discount || 0) > 0 ? '<br><small style="color:#16a34a;">−' + fmtPrice(o.discount) + '</small>' : '') +
+        '</td>' +
         '<td>' + statusPill(o.status) + '</td>' +
         '<td style="text-align:right;white-space:nowrap;">' +
           '<button class="admin-action-btn" data-action="view" data-id="' + o.id + '" style="background:#2563eb;color:#fff;border-color:#2563eb;">View</button>' +
@@ -857,7 +862,10 @@
         }
         html += '<div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">' +
           '<div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;"><span>Subtotal</span><span>' + fmtPrice(order.subtotal) + '</span></div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;"><span>Shipping</span><span>' + (order.shipping > 0 ? fmtPrice(order.shipping) : 'FREE') + '</span></div>' +
+          (Number(order.discount || 0) > 0 || order.coupon_code
+            ? '<div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;color:#16a34a;"><span>Coupon' + (order.coupon_code ? ' (' + esc(order.coupon_code) + ')' : '') + '</span><span>−' + fmtPrice(order.discount) + '</span></div>'
+            : '') +
+          '<div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;"><span>Shipping</span><span>' + (Number(order.shipping || 0) > 0 ? fmtPrice(order.shipping) : 'FREE') + '</span></div>' +
           '<div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:800;color:#0a2540;padding-top:10px;border-top:1px solid #f1f5f9;margin-top:8px;"><span>Total</span><span>' + fmtPrice(order.total) + '</span></div>' +
         '</div>';
         html += '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">' +
@@ -1094,43 +1102,67 @@
       .catch(function () {});
   }
 
-  /* ============ COUPONS ============ */
+  /* ============ COUPONS (WITH SALES STATS) ============ */
   function loadCoupons() {
     var tbody = $('couponsBody');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="7" class="admin-empty">Loading...</td></tr>';
-    authFetch(SUPABASE_URL + '/rest/v1/coupons?select=*&order=id.desc', { headers: apiHeaders(true) })
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        if (!Array.isArray(rows)) rows = [];
-        currentCoupons = rows;
-        renderCouponsTable(rows);
-      })
-      .catch(function (err) {
-        tbody.innerHTML = '<tr><td colspan="7" class="admin-empty">Failed: ' + esc(err.message) + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="admin-empty">Loading...</td></tr>';
+
+    Promise.all([
+      authFetch(SUPABASE_URL + '/rest/v1/coupons?select=*&order=id.desc', { headers: apiHeaders(true) })
+        .then(function (r) { return r.json(); }),
+      authFetch(SUPABASE_URL + '/rest/v1/orders?select=coupon_code,discount,total,status', { headers: apiHeaders(true) })
+        .then(function (r) { return r.json(); })
+    ]).then(function (results) {
+      var coupons = Array.isArray(results[0]) ? results[0] : [];
+      var orders = Array.isArray(results[1]) ? results[1] : [];
+
+      var stats = {};
+      orders.forEach(function (o) {
+        if (!o.coupon_code) return;
+        if ((o.status || 'Pending').toLowerCase() === 'cancelled') return;
+        var code = String(o.coupon_code).trim().toUpperCase();
+        if (!stats[code]) stats[code] = { orders: 0, discount: 0, sales: 0 };
+        stats[code].orders++;
+        stats[code].discount += Number(o.discount || 0);
+        stats[code].sales += Number(o.total || 0);
       });
+
+      currentCoupons = coupons;
+      renderCouponsTable(coupons, stats);
+    }).catch(function (err) {
+      tbody.innerHTML = '<tr><td colspan="9" class="admin-empty">Failed: ' + esc(err.message) + '</td></tr>';
+    });
   }
 
-  function renderCouponsTable(rows) {
+  function renderCouponsTable(rows, stats) {
     var tbody = $('couponsBody');
     if (!tbody) return;
+    stats = stats || {};
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="admin-empty">No coupons yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="admin-empty">No coupons yet.</td></tr>';
       return;
     }
     var html = '';
     rows.forEach(function (c) {
+      var codeKey = String(c.code || '').trim().toUpperCase();
+      var st = stats[codeKey] || { orders: 0, discount: 0, sales: 0 };
+
       var discount = c.discount_type === 'percent' ? c.discount_value + '%' : fmtPrice(c.discount_value);
       var expired = c.expires_at && new Date(c.expires_at) < new Date();
       var status = !c.active ? '<span class="status-pill status-cancelled">Inactive</span>'
         : expired ? '<span class="status-pill status-cancelled">Expired</span>'
         : '<span class="status-pill status-delivered">Active</span>';
-      var uses = (c.times_used || 0) + (c.max_uses ? ' / ' + c.max_uses : '');
+
+      var uses = st.orders + (c.max_uses ? ' / ' + c.max_uses : '');
+
       html += '<tr>' +
         '<td><code style="background:#f1f5f9;padding:4px 10px;border-radius:6px;font-weight:700;font-size:.9rem;">' + esc(c.code) + '</code></td>' +
         '<td><strong>' + discount + '</strong></td>' +
         '<td>' + (c.min_order ? fmtPrice(c.min_order) : '—') + '</td>' +
-        '<td>' + uses + '</td>' +
+        '<td><strong>' + uses + '</strong></td>' +
+        '<td style="color:#dc2626;font-weight:600;">' + (st.discount > 0 ? '−' + fmtPrice(st.discount) : '₹0') + '</td>' +
+        '<td><strong style="color:#16a34a;">' + fmtPrice(st.sales) + '</strong></td>' +
         '<td>' + (c.expires_at ? fmtDateOnly(c.expires_at) : 'Never') + '</td>' +
         '<td>' + status + '</td>' +
         '<td style="text-align:right;white-space:nowrap;">' +
@@ -1803,6 +1835,14 @@
             '<td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">' + fmtPrice(it.line_total) + '</td>' +
           '</tr>';
         });
+        var discountHtml = '';
+        if (Number(order.discount || 0) > 0 || order.coupon_code) {
+          discountHtml =
+            '<div style="display:flex;justify-content:flex-end;gap:20px;font-size:.88rem;margin-bottom:6px;color:#16a34a;">' +
+              '<span>Coupon' + (order.coupon_code ? ' (' + esc(order.coupon_code) + ')' : '') + '</span>' +
+              '<span style="min-width:80px;text-align:right;">−' + fmtPrice(order.discount) + '</span>' +
+            '</div>';
+        }
         var html = '' +
           '<div style="text-align:center;margin-bottom:20px;">' +
             '<div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:6px;">' +
@@ -1837,7 +1877,8 @@
           '</table>' +
           '<div style="margin-top:20px;text-align:right;">' +
             '<div style="display:flex;justify-content:flex-end;gap:20px;font-size:.88rem;margin-bottom:6px;"><span style="color:#64748b;">Subtotal</span><span style="min-width:80px;text-align:right;">' + fmtPrice(order.subtotal) + '</span></div>' +
-            '<div style="display:flex;justify-content:flex-end;gap:20px;font-size:.88rem;margin-bottom:6px;"><span style="color:#64748b;">Shipping</span><span style="min-width:80px;text-align:right;">' + (order.shipping > 0 ? fmtPrice(order.shipping) : 'FREE') + '</span></div>' +
+            discountHtml +
+            '<div style="display:flex;justify-content:flex-end;gap:20px;font-size:.88rem;margin-bottom:6px;"><span style="color:#64748b;">Shipping</span><span style="min-width:80px;text-align:right;">' + (Number(order.shipping || 0) > 0 ? fmtPrice(order.shipping) : 'FREE') + '</span></div>' +
             '<div style="display:flex;justify-content:flex-end;gap:20px;font-size:1.15rem;font-weight:800;color:#0a2540;padding-top:10px;border-top:2px solid #0a2540;margin-top:6px;"><span>Total</span><span style="min-width:80px;text-align:right;">' + fmtPrice(order.total) + '</span></div>' +
           '</div>' +
           '<p style="margin-top:30px;text-align:center;font-size:.78rem;color:#94a3b8;">Thank you for shopping with GIMPZ!</p>';
@@ -2280,6 +2321,7 @@
       if (tab === 'overview') { loadOverview(); checkStockAlerts(); }
       else if (tab === 'orders') loadOrders();
       else if (tab === 'customers') loadCustomers();
+      else if (tab === 'coupons') loadCoupons();
       else if (tab === 'messages') loadMessages();
     }, 60000);
   }
