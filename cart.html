@@ -561,7 +561,7 @@ function renderCart() {
     h += '<div class="cart-item">' +
       '<img class="cart-item-img" src="' + img + '" alt="' + esc(p.name || 'Product') + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/products/placeholder.svg\'">' +
       '<div class="cart-item-info"><strong>' + esc(p.name || p.title || 'Product') + '</strong>' + (p.brand ? '<small>' + esc(p.brand) + '</small>' : '') +
-        '<div class="qty-controls"><button type="button" class="qty-btn" data-dec="' + p.id + '">−</button><span>' + item.qty + '</span><button type="button" class="qty-btn" data-inc="' + p.id + '">+</button></div>' +
+        '<div class="qty-controls"><button type="button" class="qty-btn" data-dec="' + p.id + '" aria-label="Decrease quantity">−</button><span>' + item.qty + '</span><button type="button" class="qty-btn" data-inc="' + p.id + '" aria-label="Increase quantity">+</button></div>' +
       '</div>' +
       '<div class="cart-item-total"><div>' + formatPrice(price * item.qty) + '</div><button type="button" class="cart-item-remove" data-remove="' + p.id + '">Remove</button></div>' +
     '</div>';
