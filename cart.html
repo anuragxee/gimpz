@@ -20,6 +20,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
+<style>.coupon-block{background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:13px 14px;margin-bottom:16px;transition:.2s}.coupon-block:focus-within{border-color:#93c5fd;background:#f0f7ff}.coupon-label{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;color:#334155;margin-bottom:9px}.coupon-label svg{color:#2563eb;flex-shrink:0}.coupon-row{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:4px;transition:.2s}.coupon-row:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}.coupon-row input{flex:1;min-width:0;border:0!important;outline:none!important;background:transparent!important;padding:8px 10px!important;font-size:.84rem;font-weight:600;color:#0a2540;text-transform:uppercase;letter-spacing:.04em;box-shadow:none!important}.coupon-row input::placeholder{color:#94a3b8;font-weight:500;text-transform:none;letter-spacing:0}.coupon-apply-btn{height:34px;padding:0 16px!important;border-radius:8px!important;background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;color:#fff!important;border:none!important;font-size:.78rem!important;font-weight:700!important;white-space:nowrap;cursor:pointer;transition:.18s}.coupon-apply-btn:hover:not(:disabled){background:linear-gradient(135deg,#1d4ed8,#1e40af)!important;transform:translateY(-1px)}.coupon-apply-btn:disabled{opacity:.65;cursor:wait}.coupon-status{font-size:.78rem;font-weight:600;margin:8px 0 0;min-height:1em}.coupon-status.ok{color:#16a34a}.coupon-status.err{color:#dc2626}.coupon-applied{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ecfdf5;border:1.5px solid #86efac;border-radius:10px;padding:9px 12px}.coupon-applied-tag{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;color:#166534}.coupon-applied-tag code{background:#fff;border:1px solid #86efac;padding:2px 7px;border-radius:6px;font-size:.78rem;letter-spacing:.05em;color:#15803d}.coupon-remove-btn{width:26px;height:26px;border-radius:7px;border:0;background:#dcfce7;color:#166534;font-size:1rem;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.15s;flex-shrink:0}.coupon-remove-btn:hover{background:#fee2e2;color:#dc2626}</style>
 </head>
 <body>
 
@@ -84,12 +85,15 @@
       <aside class="admin-card" style="padding:22px;position:sticky;top:86px">
         <h2 style="font-size:1.05rem;color:#0a2540;margin-bottom:16px">Order Summary</h2>
 
-        <!-- COUPON BOX -->
+        <!-- MODERN COUPON BOX -->
         <div class="coupon-block">
-          <label class="coupon-label" for="couponInput">Have a coupon code?</label>
+          <label class="coupon-label" for="couponInput">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>
+            Have a coupon code?
+          </label>
           <div class="coupon-row" id="couponRow">
-            <input type="text" id="couponInput" placeholder="Enter code (e.g. SAVE10)" maxlength="24">
-            <button type="button" class="btn btn-outline coupon-apply-btn" id="couponApplyBtn">Apply</button>
+            <input type="text" id="couponInput" placeholder="Enter code (e.g. SAVE10)" maxlength="24" autocomplete="off" spellcheck="false">
+            <button type="button" class="coupon-apply-btn" id="couponApplyBtn">Apply</button>
           </div>
           <p class="coupon-status" id="couponStatus" role="status"></p>
           <div class="coupon-applied" id="couponApplied" style="display:none">
@@ -213,7 +217,7 @@ let cartItems = [];
 let productsMap = {};
 let savedAddresses = [];
 let selectedAddressId = null;
-let appliedCoupon = null; // { code, discount_type, discount_value, discountAmount }
+let appliedCoupon = null;
 
 /* ============ COUPON LOGIC ============ */
 function calcDiscount(subtotal) {
@@ -316,12 +320,15 @@ function showAppliedCoupon() {
     row.style.display = 'flex';
     return;
   }
+
   row.style.display = 'none';
   box.style.display = 'flex';
-  const label = appliedCoupon.discount_type === 'percent'
-    ? appliedCoupon.code + ' (' + appliedCoupon.discount_value + '% off)'
-    : appliedCoupon.code + ' (' + formatPrice(appliedCoupon.discount_value) + ' off)';
-  tag.textContent = '✓ ' + label + ' applied';
+
+  const offText = appliedCoupon.discount_type === 'percent'
+    ? appliedCoupon.discount_value + '% OFF'
+    : formatPrice(appliedCoupon.discount_value) + ' OFF';
+
+  tag.innerHTML = '🎉 <code>' + esc(appliedCoupon.code) + '</code> applied · ' + offText;
 }
 
 function removeCoupon() {
@@ -696,11 +703,13 @@ $('placeOrderBtn').addEventListener('click', async () => {
 
     if (appliedCoupon && appliedCoupon.id) {
       try {
-        const curUsed = 0;
+        const cr = await fetch(SB_URL + '/rest/v1/coupons?id=eq.' + appliedCoupon.id + '&select=times_used', { headers });
+        const crow = cr.ok ? await cr.json() : [];
+        const prev = Array.isArray(crow) && crow[0] ? Number(crow[0].times_used || 0) : 0;
         await fetch(SB_URL + '/rest/v1/coupons?id=eq.' + appliedCoupon.id, {
           method: 'PATCH',
           headers,
-          body: JSON.stringify({ times_used: 1 })
+          body: JSON.stringify({ times_used: prev + 1 })
         });
       } catch (e) {}
       localStorage.removeItem('gimpz_coupon');
