@@ -27,20 +27,16 @@
     s1.async = true;
     s1.src = 'https://embed.tawk.to/6ad24d45a5f76b34ccd3a1b5/1k52nrmqj';
     s1.charset = 'UTF-8';
-    s1.setAttribute('crossorigin', '*');
     s0.parentNode.insertBefore(s1, s0);
   }
 
-  function removeListeners() {
+  function triggerLoad() {
+    loadTawk();
     window.removeEventListener('scroll', triggerLoad);
     window.removeEventListener('click', triggerLoad);
     window.removeEventListener('touchstart', triggerLoad);
     window.removeEventListener('keydown', triggerLoad);
     window.removeEventListener('mousemove', triggerLoad);
-  }
-  function triggerLoad() {
-    loadTawk();
-    removeListeners();
   }
 
   window.addEventListener('scroll', triggerLoad, { passive: true });
@@ -48,5 +44,5 @@
   window.addEventListener('touchstart', triggerLoad, { passive: true });
   window.addEventListener('keydown', triggerLoad, { passive: true });
   window.addEventListener('mousemove', triggerLoad, { passive: true });
-  setTimeout(triggerLoad, 12000);
+  setTimeout(triggerLoad, 8000);
 })();
