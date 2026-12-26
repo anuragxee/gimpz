@@ -640,3 +640,7 @@ p a,li a,.info-section a,.auth-note a,.footer-desc a,.footer-bottom a,.contact-c
   .saved-addr-grid{grid-template-columns:1fr;}
   body.gimpz-cookie-open{padding-bottom:150px;}
 }
+/* Offset for sticky header + category bar when scrolling to products */
+#products {
+  scroll-margin-top: 140px;
+}
