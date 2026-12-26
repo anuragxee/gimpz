@@ -951,6 +951,10 @@
         document.querySelectorAll('.category-filter').forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
         applyFilters();
+        var prodSection = document.getElementById('products');
+        if (prodSection) {
+          prodSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
   }
