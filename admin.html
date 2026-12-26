@@ -56,6 +56,7 @@
       <button class="admin-nav-btn" data-tab="marketing"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6L12 13L2 6"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg>Marketing</button>
       <button class="admin-nav-btn" data-tab="messages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages<span class="nav-badge" id="messagesBadge" data-count="0">0</span></button>
       <button class="admin-nav-btn" data-tab="staff"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Staff</button>
+      <button class="admin-nav-btn" data-tab="reviews"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.26L21.5 9.27l-4.75 4.63 1.12 6.85L12 17.77 6.13 20.75l1.12-6.85L2.5 9.27l6.6-1.01L12 2z"/></svg>Reviews &amp; Ratings</button>
       <button class="admin-nav-btn" data-tab="activity"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Activity Log</button>
     </nav>
     <div class="admin-sidebar-footer">
@@ -200,7 +201,7 @@
         </div>
       </div>
       <div class="admin-card"><div class="admin-card-head"><h2>All Customer Emails</h2><button class="admin-btn-sm" id="copyAllEmailsBtn">Copy All</button></div><div id="allEmailsList" style="padding:16px 22px;font-size:.85rem;line-height:1.8;color:#475569;max-height:400px;overflow-y:auto;"><p class="admin-empty">Loading...</p></div></div>
-      <div class="admin-card"><div class="admin-card-head"><h2>📬 Newsletter Subscribers</h2><div style="display:flex;align-items:center;gap:10px;"><span id="newsletterCount" style="font-size:.78rem;color:#64748b;font-weight:600;"></span><button class="admin-btn-sm" id="copyNewsletterBtn">Copy All</button></div></div><div id="newsletterList" style="padding:16px 22px;font-size:.85rem;line-height:1.8;color:#475569;max-height:400px;overflow-y:auto;"><p class="admin-empty">Loading...</p></div></div>
+      <div class="admin-card"><div class="admin-card-head"><h2>📬 Newsletter Subscribers</h2><div style="display:flex;align-items:center;gap:10px;"><span id="newsletterCount" style="font-size:.78rem;color:#475569;font-weight:600;"></span><button class="admin-btn-sm" id="copyNewsletterBtn">Copy All</button></div></div><div id="newsletterList" style="padding:16px 22px;font-size:.85rem;line-height:1.8;color:#475569;max-height:400px;overflow-y:auto;"><p class="admin-empty">Loading...</p></div></div>
     </section>
 
     <!-- MESSAGES -->
@@ -215,9 +216,94 @@
     <section class="admin-tab" id="tab-staff" style="display:none;">
       <div class="admin-card">
         <div class="admin-card-head"><h2>Admin Users</h2><button class="btn btn-primary admin-btn-sm" id="addStaffBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Staff</button></div>
-        <div style="padding:16px 22px;background:#fafbfd;border-bottom:1px solid #e2e8f0;"><p style="margin:0;font-size:.82rem;color:#64748b;">ⓘ Only emails in this list can log in to the admin panel. Create the user in <b>Supabase → Authentication → Users</b> first.</p></div>
+        <div style="padding:16px 22px;background:#fafbfd;border-bottom:1px solid #e2e8f0;"><p style="margin:0;font-size:.82rem;color:#475569;">ⓘ Only emails in this list can log in to the admin panel. Create the user in <b>Supabase → Authentication → Users</b> first.</p></div>
         <div class="admin-table-wrap">
           <table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody id="staffBody"><tr><td colspan="5" class="admin-empty">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS & RATINGS -->
+    <section class="admin-tab" id="tab-reviews" style="display:none;">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <h2>Custom Product Ratings</h2>
+          <button class="admin-btn-sm" id="arv-refresh-btn" type="button">Refresh</button>
+        </div>
+        <div style="padding:14px 22px;background:#fafbfd;border-bottom:1px solid #e2e8f0;">
+          <p style="margin:0;font-size:.83rem;color:#475569;">Set any custom star rating (0 to 5, decimals allowed) for each product. Leave blank to remove rating.</p>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>ID</th><th>Product</th><th>Custom Rating (0–5)</th><th>Action</th></tr></thead>
+            <tbody id="arv-ratings-body"><tr><td colspan="4" class="admin-empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <h2>Add Comment / Review</h2>
+        </div>
+        <form id="arv-add-form" class="admin-form">
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="arv-product-select">Product *</label>
+              <select id="arv-product-select" required><option value="">Choose product...</option></select>
+            </div>
+            <div class="admin-field">
+              <label for="arv-name">Reviewer Name *</label>
+              <input type="text" id="arv-name" placeholder="e.g. Rahul K." required>
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="arv-rating">Star Rating (1–5) *</label>
+              <input type="number" id="arv-rating" min="1" max="5" step="0.1" value="5" required>
+            </div>
+            <div class="admin-field">
+              <label for="arv-title">Review Title (optional)</label>
+              <input type="text" id="arv-title" placeholder="e.g. Great quality!">
+            </div>
+          </div>
+          <div class="admin-field">
+            <label for="arv-comment">Comment *</label>
+            <textarea id="arv-comment" rows="3" placeholder="Write customer comment..." required></textarea>
+          </div>
+          <div class="admin-field">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="arv-set-product-rating" checked style="width:auto;">
+              Also set this product's main rating to this star value
+            </label>
+          </div>
+          <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary" id="arv-add-btn">Add Comment / Review</button>
+          </div>
+          <p class="admin-form-status" id="arv-add-status"></p>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <h2>All Comments / Reviews</h2>
+          <select id="arv-filter-product" class="admin-filter-select">
+            <option value="">All Products</option>
+          </select>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Reviewer</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Status / Date</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="arv-reviews-body"><tr><td colspan="6" class="admin-empty">Loading...</td></tr></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -302,7 +388,7 @@
 <div class="admin-modal" id="invoiceModal"><div class="admin-modal-inner" style="max-width:720px;"><div class="admin-modal-head"><h2>Invoice</h2><button class="modal-close" id="invoiceModalClose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div id="invoiceBody" style="padding:26px;"></div><div style="padding:0 26px 26px;display:flex;gap:10px;justify-content:flex-end;"><button class="admin-btn-ghost" id="invoiceCancelBtn">Close</button><button class="btn btn-primary" id="invoicePrintBtn">Print</button></div></div></div>
 
 <!-- LIST MODAL -->
-<div class="admin-modal" id="listModal"><div class="admin-modal-inner" style="max-width:520px;"><div class="admin-modal-head"><h2 id="listModalTitle">New Marketing List</h2><button class="modal-close" id="listModalClose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><form id="listForm" class="admin-form"><input type="hidden" id="list-id"><div class="admin-field"><label for="list-name">List Name *</label><input type="text" id="list-name" placeholder="VIP Customers" required></div><div class="admin-field"><label for="list-emails">Emails (one per line or comma-separated)</label><textarea id="list-emails" rows="8" placeholder="customer1@example.com&#10;customer2@example.com" required></textarea><small id="list-email-count" style="color:#64748b;">0 emails</small></div><div class="admin-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="list-autofill" style="width:auto;">Auto-fill with all registered customer emails</label></div><div class="admin-form-actions"><button type="button" class="admin-btn-ghost" id="cancelListBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveListBtn">Save</button></div><p class="admin-form-status" id="listStatus"></p></form></div></div>
+<div class="admin-modal" id="listModal"><div class="admin-modal-inner" style="max-width:520px;"><div class="admin-modal-head"><h2 id="listModalTitle">New Marketing List</h2><button class="modal-close" id="listModalClose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><form id="listForm" class="admin-form"><input type="hidden" id="list-id"><div class="admin-field"><label for="list-name">List Name *</label><input type="text" id="list-name" placeholder="VIP Customers" required></div><div class="admin-field"><label for="list-emails">Emails (one per line or comma-separated)</label><textarea id="list-emails" rows="8" placeholder="customer1@example.com&#10;customer2@example.com" required></textarea><small id="list-email-count" style="color:#475569;">0 emails</small></div><div class="admin-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="list-autofill" style="width:auto;">Auto-fill with all registered customer emails</label></div><div class="admin-form-actions"><button type="button" class="admin-btn-ghost" id="cancelListBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveListBtn">Save</button></div><p class="admin-form-status" id="listStatus"></p></form></div></div>
 
 <!-- STAFF MODAL -->
 <div class="admin-modal" id="staffModal"><div class="admin-modal-inner" style="max-width:480px;"><div class="admin-modal-head"><h2 id="staffModalTitle">Add Staff</h2><button class="modal-close" id="staffModalClose"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><form id="staffForm" class="admin-form"><input type="hidden" id="staff-id"><div class="admin-field"><label for="staff-name">Name *</label><input type="text" id="staff-name" required></div><div class="admin-field"><label for="staff-email">Email *</label><input type="email" id="staff-email" required><small>Must exist in Supabase → Authentication → Users</small></div><div class="admin-field"><label for="staff-role">Role</label><select id="staff-role"><option value="admin">Admin (full access)</option><option value="manager">Manager (no delete)</option><option value="viewer">Viewer (read-only)</option><option value="owner">Owner</option></select></div><div class="admin-field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="staff-active" checked style="width:auto;">Active</label></div><div class="admin-form-actions"><button type="button" class="admin-btn-ghost" id="cancelStaffBtn">Cancel</button><button type="submit" class="btn btn-primary" id="saveStaffBtn">Save</button></div><p class="admin-form-status" id="staffStatus"></p></form></div></div>
@@ -310,6 +396,7 @@
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
 <script src="admin.js?v=9"></script>
+<script src="admin-reviews.js"></script>
 <script>
 (function(){
   var EYE_OPEN = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
