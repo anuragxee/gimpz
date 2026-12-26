@@ -632,3 +632,11 @@ p a,li a,.info-section a,.auth-note a,.footer-desc a,.footer-bottom a,.contact-c
   .nf-links-grid{grid-template-columns:1fr;}
   .nf-wrap{padding:26px 16px 50px;}
 }
+/* Mobile cart overflow + cookie banner spacing */
+@media (max-width:640px){
+  html,body{overflow-x:hidden;}
+  .checkout-layout,.admin-card,.cart-item,.coupon-block,.summary-row{max-width:100%;}
+  .cart-item-info strong{white-space:normal;overflow-wrap:anywhere;}
+  .saved-addr-grid{grid-template-columns:1fr;}
+  body.gimpz-cookie-open{padding-bottom:150px;}
+}
