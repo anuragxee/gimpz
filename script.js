@@ -13,8 +13,8 @@
   var COUPON_KEY = 'gimpz_coupon';
   var MAX_RECENT = 8;
 
-  var CACHE_KEY = 'gimpz_products_cache_v1';
-  var CACHE_TTL = 30 * 60 * 1000;   /* 30 min */
+  var CACHE_KEY = 'gimpz_products_cache_v2';
+  var CACHE_TTL = 30 * 60 * 1000;
   var PLACEHOLDER_IMG = 'assets/products/placeholder.svg';
 
   var PRODUCTS = [];
@@ -27,7 +27,7 @@
       if (!document.querySelector('meta[name="author"]')) {
         var m = document.createElement('meta');
         m.name = 'author';
-        m.content = 'GIMPZ Editorial Team';
+        m.content = 'GIMPZ Product Team';
         document.head.appendChild(m);
       }
       if (!document.querySelector('link[rel="llms"]')) {
@@ -146,7 +146,10 @@
       stock: row.stock || 0, description: row.description || '',
       image_url: row.image_url || '',
       folder: row.image_folder ? ('assets/products/' + row.image_folder) : '',
-      image_folder: row.image_folder || ''
+      image_folder: row.image_folder || '',
+      created_at: row.created_at || null,
+      is_new_arrival: row.is_new_arrival === true,
+      is_best_seller: row.is_best_seller === true
     };
   }
 
@@ -167,25 +170,29 @@
 
   /* ============ FETCH ============ */
   function fetchProducts() {
-    var base = SUPABASE_URL + '/rest/v1/products?select=id,name,brand,category,price,mrp,rating,stock,description,image_folder,image_url&active=eq.true&order=id.asc';
-    var fallback = SUPABASE_URL + '/rest/v1/products?select=id,name,brand,category,price,mrp,rating,stock,description,image_folder&active=eq.true&order=id.asc';
+    var full = SUPABASE_URL + '/rest/v1/products?select=id,name,brand,category,price,mrp,rating,stock,description,image_folder,image_url,created_at,is_new_arrival,is_best_seller&active=eq.true&order=id.asc';
+    var noFlags = SUPABASE_URL + '/rest/v1/products?select=id,name,brand,category,price,mrp,rating,stock,description,image_folder,image_url&active=eq.true&order=id.asc';
+    var base = SUPABASE_URL + '/rest/v1/products?select=id,name,brand,category,price,mrp,rating,stock,description,image_folder&active=eq.true&order=id.asc';
     function get(url) {
       return fetch(url, {
         headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Accept': 'application/json' }
       });
     }
-    return get(base).then(function (r) {
-      if (!r.ok) return get(fallback);
-      return r;
-    }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (rows) {
-      if (!Array.isArray(rows)) rows = [];
-      PRODUCTS = rows.map(mapRow);
-      writeCache(PRODUCTS);
-      return PRODUCTS;
-    }).catch(function (err) { console.error('[GIMPZ] Fetch failed:', err); return []; });
+    return get(full)
+      .then(function (r) { if (!r.ok) return get(noFlags); return r; })
+      .then(function (r) { if (!r.ok) return get(base); return r; })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) rows = [];
+        PRODUCTS = rows.map(mapRow);
+        writeCache(PRODUCTS);
+        try { window.dispatchEvent(new CustomEvent('gimpz:products-loaded', { detail: PRODUCTS })); } catch (e) {}
+        return PRODUCTS;
+      })
+      .catch(function (err) { console.error('[GIMPZ] Fetch failed:', err); return []; });
   }
   function fetchSingleProduct(id) {
     var url = SUPABASE_URL + '/rest/v1/products?select=*&active=eq.true&id=eq.' + encodeURIComponent(id) + '&limit=1';
@@ -422,6 +429,14 @@
     else if (s === 'price-desc') filtered.sort(function (a, b) { return b.price - a.price; });
     else if (s === 'rating') filtered.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
     renderGrid(grid, filtered);
+
+    var ce = $('productsCount');
+    if (ce) {
+      ce.textContent = filtered.length
+        ? ('Showing ' + filtered.length + ' product' + (filtered.length === 1 ? '' : 's'))
+        : 'No products match your search';
+    }
+
     if (filtered.length) trackViewItemList(cat === 'all' ? 'All Products' : cat, filtered);
   }
 
@@ -470,9 +485,16 @@
     }
     if (!p) { container.innerHTML = '<p style="text-align:center;padding:60px 20px;">Product not found. <a href="index.html" style="color:#2563eb;">Back to store</a></p>'; return; }
     document.title = p.name + ' — GIMPZ';
+
     var metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc && p.description) {
       metaDesc.setAttribute('content', (p.name + ' — ' + String(p.description).replace(/\s+/g, ' ').slice(0, 130) + ' Buy at GIMPZ.').slice(0, 160));
+    }
+
+    var crumbs = document.querySelectorAll('.breadcrumb span');
+    if (crumbs && crumbs.length) {
+      var lastCrumb = crumbs[crumbs.length - 1];
+      if (lastCrumb) lastCrumb.textContent = p.name;
     }
 
     track('view_item', {
@@ -856,7 +878,7 @@
     trackViewItemList('Related Products', related);
   }
 
-  /* ============ EXPORTS FOR ACCOUNT WISHLIST ============ */
+  /* ============ EXPORTS FOR LIST / ACCOUNT PAGES ============ */
   window.gimpzRenderGrid = renderGrid;
   window.gimpzFindProduct = function (id) {
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
@@ -919,44 +941,50 @@
       return;
     }
 
-    var cachedHome = readCache();
-    if (cachedHome && $('productGrid')) {
-      PRODUCTS = cachedHome;
-      applyFilters();
-      updateHeroPrice();
-      renderRecentlyViewed();
-      initSearchAutocomplete();
-      fetchProducts().then(function () { applyFilters(); updateHeroPrice(); renderRecentlyViewed(); });
-    } else {
-      fetchProducts().then(function () {
-        if ($('productGrid')) applyFilters();
+    var isHomeGrid = $('productGrid') && $('searchInput') && document.querySelector('.category-filter');
+    if (isHomeGrid) {
+      var cachedHome = readCache();
+      if (cachedHome) {
+        PRODUCTS = cachedHome;
+        applyFilters();
         updateHeroPrice();
         renderRecentlyViewed();
         initSearchAutocomplete();
-      });
-    }
+        fetchProducts().then(function () { applyFilters(); updateHeroPrice(); renderRecentlyViewed(); });
+      } else {
+        fetchProducts().then(function () {
+          applyFilters();
+          updateHeroPrice();
+          renderRecentlyViewed();
+          initSearchAutocomplete();
+        });
+      }
 
-    var searchInput = $('searchInput');
-    if (searchInput) {
-      var searchTimer = null;
-      searchInput.addEventListener('input', function () {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(applyFilters, 150);
+      var searchInput = $('searchInput');
+      if (searchInput) {
+        var searchTimer = null;
+        searchInput.addEventListener('input', function () {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(applyFilters, 150);
+        });
+      }
+      var sortSel = $('sortSelect');
+      if (sortSel) sortSel.addEventListener('change', applyFilters);
+      document.querySelectorAll('.category-filter').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.category-filter').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          applyFilters();
+          var prodSection = document.getElementById('products');
+          if (prodSection) {
+            prodSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
       });
+    } else if ($('productGrid')) {
+      // new-arrivals.html / best-sellers.html
+      fetchProducts();
     }
-    var sortSel = $('sortSelect');
-    if (sortSel) sortSel.addEventListener('change', applyFilters);
-    document.querySelectorAll('.category-filter').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('.category-filter').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        applyFilters();
-        var prodSection = document.getElementById('products');
-        if (prodSection) {
-          prodSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -990,7 +1018,7 @@
   }
   document.addEventListener('click', function (e) {
     var img = e.target.closest('#pdMainImage');
-    if (img && img.src) openImageZoom(img.src);
+    if (img && img.src && img.src.indexOf('placeholder.svg') === -1) openImageZoom(img.src);
   });
 
   /* ============ PWA ============ */
