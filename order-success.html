@@ -51,4 +51,142 @@
     <div class="os-total-row"><span>Total Paid / Payable</span><span id="osTotal">₹0</span></div>
   </div>
 
-  <div class="os-actions
+  <div class="os-actions">
+    <a class="btn btn-primary btn-lg" href="account.html">View My Orders</a>
+    <a class="btn btn-outline btn-lg" href="index.html#products">Continue Shopping</a>
+  </div>
+</div></div></main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand"><div class="logo"><span class="logo-mark">G</span><span class="logo-text">GIMPZ</span></div><p class="footer-desc">Everything You Need, One Store. Quality products, honest prices, fast delivery.</p></div>
+    <div class="footer-col"><h3>Legal</h3><ul><li><a href="about.html">About Us</a></li><li><a href="editorial-policy.html">Editorial Policy</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div>
+    <div class="footer-col"><h3>Help</h3><ul><li><a href="track-order.html">Track Order</a></li><li><a href="shipping.html">Shipping Info</a></li><li><a href="returns.html">Returns</a></li><li><a href="contact.html">Contact Us</a></li></ul></div>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year">2026</span> GIMPZ. All rights reserved.</p>
+    <p style="font-size:.74rem;color:#94a3b8;text-align:center;width:100%;margin-top:8px">Business: GIMPZ · Patna, Bihar, India · Grievance Officer: Anurag Kumar · <a href="mailto:thegimpzzstore@gmail.com" style="color:#cbd5e1;text-decoration:underline">thegimpzzstore@gmail.com</a></p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script src="chat.js" defer></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCzJ3IbjdZqE79mASNcBGFf5zW_xtwPu9g",
+  authDomain: "gimpz-store.firebaseapp.com",
+  projectId: "gimpz-store",
+  storageBucket: "gimpz-store.firebasestorage.app",
+  messagingSenderId: "649554643950",
+  appId: "1:649554643950:web:1910aed72714347c7e9cff",
+  measurementId: "G-JSHQ0GHMHV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const SB_URL = 'https://qyzevydprpkjslnesrxq.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5emV2eWRwcnBranNsbmVzcnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTk2NDksImV4cCI6MjEwNzA5NTY0OX0.BE-ijSGGNmkQjaeSZ8RX6mQGMW5dY2Y2Gzj9vitRK0g';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const formatPrice = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+try { localStorage.removeItem('gimpz_last_order'); localStorage.removeItem('lastOrder'); localStorage.removeItem('order'); localStorage.removeItem('gimpz_order_success'); } catch (e) {}
+
+async function getSupabaseHeaders() {
+  const u = auth.currentUser;
+  let t = SB_KEY;
+  if (u) {
+    try {
+      let idt = await u.getIdToken();
+      try {
+        const p = JSON.parse(atob(idt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (p.role !== 'authenticated') idt = await u.getIdToken(true);
+      } catch (e) {}
+      t = idt;
+    } catch (e) { t = SB_KEY; }
+  }
+  return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' };
+}
+
+const params = new URLSearchParams(window.location.search);
+const orderParam = (params.get('order') || '').trim();
+const payParam = (params.get('pay') || '').toLowerCase();
+let loaded = false;
+
+if (payParam === 'upi') {
+  const box = $('upiBox');
+  if (box) box.style.display = 'block';
+}
+
+async function loadOrder() {
+  if (loaded) return;
+  const sub = $('osSub'), card = $('osDetailsCard'), itemsEl = $('osItems'), totalEl = $('osTotal');
+  if (!orderParam) {
+    sub.innerHTML = 'Your order has been placed successfully. Sign in and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view the details.';
+    return;
+  }
+  loaded = true;
+  sub.textContent = 'Loading order ' + orderParam + '...';
+  try {
+    const h = await getSupabaseHeaders();
+    const r = await fetch(SB_URL + '/rest/v1/orders?order_number=eq.' + encodeURIComponent(orderParam) + '&select=*', { headers: h });
+    if (!r.ok) throw new Error('Orders HTTP ' + r.status);
+    const rows = await r.json();
+    const order = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    if (!order) {
+      sub.innerHTML = 'Order <strong>' + esc(orderParam) + '</strong> has been placed. Sign in with the same account and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to see full details.';
+      return;
+    }
+    const cn = (order.customer_name || order.full_name || 'Customer').trim();
+    sub.innerHTML = 'Hi <strong>' + esc(cn) + '</strong>! Your order <span class="os-order-num">' + esc(order.order_number) + '</span> for <strong>' + formatPrice(order.total) + '</strong> has been placed successfully.';
+    let items = [];
+    try {
+      const ir = await fetch(SB_URL + '/rest/v1/order_items?order_id=eq.' + encodeURIComponent(order.id) + '&order=id.asc', { headers: h });
+      if (ir.ok) { const d = await ir.json(); if (Array.isArray(d)) items = d; }
+    } catch (e) {}
+    if (items.length) {
+      itemsEl.innerHTML = items.map(it => {
+        const q = Number(it.quantity || 1);
+        const line = it.line_total != null ? it.line_total : (Number(it.price_at_time || it.price || 0) * q);
+        return '<div class="os-item"><span>' + esc(it.product_name || 'Product') + ' × ' + q + '</span><strong>' + formatPrice(line) + '</strong></div>';
+      }).join('');
+    } else {
+      itemsEl.innerHTML = '<div class="os-item"><span>Items saved in your order</span></div>';
+    }
+    $('osSubtotal').textContent = formatPrice(order.subtotal || order.total);
+    $('osShipping').textContent = Number(order.shipping || 0) > 0 ? formatPrice(order.shipping) : 'FREE';
+    if (Number(order.discount || 0) > 0 || order.coupon_code) {
+      $('osDiscountRow').style.display = 'flex';
+      $('osDiscountLabel').textContent = 'Coupon' + (order.coupon_code ? ' (' + order.coupon_code + ')' : '');
+      $('osDiscount').textContent = '−' + formatPrice(order.discount);
+    }
+    totalEl.textContent = formatPrice(order.total);
+    card.style.display = 'block';
+  } catch (err) {
+    console.error('Order success load failed:', err);
+    sub.innerHTML = 'Order <strong>' + esc(orderParam) + '</strong> was placed successfully. Open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view details.';
+  }
+}
+
+onAuthStateChanged(auth, u => {
+  if (u && u.emailVerified) { loadOrder(); }
+  else {
+    setTimeout(() => {
+      if (!loaded) {
+        $('osSub').innerHTML = orderParam
+          ? 'Order <strong>' + esc(orderParam) + '</strong> has been placed. Sign in and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view details.'
+          : 'Your order has been placed successfully. Open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view details.';
+      }
+    }, 1200);
+  }
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
