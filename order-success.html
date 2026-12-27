@@ -18,6 +18,20 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
+<style>
+.upi-box{background:#fff7ed;border:1px solid #fdba74;border-radius:14px;padding:18px 20px;margin:18px 0;text-align:left}
+.upi-box h2{margin:0 0 8px;font-size:1rem;color:#7c2d12}
+.upi-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
+.upi-qr{background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:10px;display:grid;place-items:center}
+.upi-qr img{width:200px;height:200px;display:block}
+.upi-details{flex:1;min-width:220px}
+.upi-details p{margin:0 0 8px;font-size:.9rem;color:#475569}
+.upi-amount{font-weight:800;font-size:1.15rem;color:#0a2540}
+.upi-id{font-family:monospace;font-weight:700;background:#fff;border:1px solid #fed7aa;border-radius:6px;padding:2px 8px}
+.upi-ref-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.upi-ref-row input{flex:1;min-width:180px;padding:10px 12px;border:1px solid #fed7aa;border-radius:8px;font-family:inherit}
+@media(max-width:560px){.upi-row{flex-direction:column;align-items:center;text-align:center}.upi-details{min-width:0}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -29,11 +43,22 @@
   <h1>Thank you for your order!</h1>
   <p class="os-sub" id="osSub">Loading your order details...</p>
 
-  <div id="upiBox" style="display:none;background:#fff7ed;border:1px solid #fdba74;border-radius:14px;padding:18px 20px;margin:18px 0;text-align:left">
-    <h2 style="margin:0 0 8px;font-size:1rem;color:#7c2d12">Complete your UPI payment</h2>
-    <p style="margin:0 0 10px;font-size:.9rem;color:#475569">Send the order total to:</p>
-    <p style="font-weight:800;font-size:1.05rem;margin:0 0 6px;color:#0a2540">UPI ID: <code>thegimpzzstore@upi</code></p>
-    <p style="font-size:.82rem;color:#64748b;margin:0">After payment, email the screenshot to <a href="mailto:thegimpzzstore@gmail.com">thegimpzzstore@gmail.com</a> with your order number. We dispatch within 24 hours of payment confirmation.</p>
+  <div id="upiBox" class="upi-box" style="display:none">
+    <h2>Complete your UPI payment</h2>
+    <div class="upi-row">
+      <div class="upi-qr"><img id="upiQrImg" alt="UPI payment QR code" width="200" height="200"></div>
+      <div class="upi-details">
+        <p>Scan the QR or pay to:</p>
+        <p class="upi-id" id="upiIdText">—</p>
+        <p>Amount: <span class="upi-amount" id="upiAmount">₹0</span></p>
+        <p style="font-size:.8rem;color:#64748b">After paying, enter the UPI reference / UTR number and tap Email reference.</p>
+        <div class="upi-ref-row">
+          <input type="text" id="upiRefInput" placeholder="UPI reference / UTR number" aria-label="UPI reference number">
+          <button type="button" class="btn btn-primary" id="upiRefBtn">Email reference</button>
+        </div>
+        <p style="font-size:.8rem;color:#64748b;margin-top:8px">We dispatch within 24 hours of payment confirmation.</p>
+      </div>
+    </div>
   </div>
 
   <div class="os-steps-card">
@@ -85,9 +110,11 @@ const firebaseConfig = {
   measurementId: "G-JSHQ0GHMHV"
 };
 
+// ⚠️ REPLACE THIS WITH YOUR REAL UPI ID before committing
+const UPI_ID = 'thegimpzzstore@upi';
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-
 const SB_URL = 'https://qyzevydprpkjslnesrxq.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5emV2eWRwcnBranNsbmVzcnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTk2NDksImV4cCI6MjEwNzA5NTY0OX0.BE-ijSGGNmkQjaeSZ8RX6mQGMW5dY2Y2Gzj9vitRK0g';
 
@@ -118,16 +145,28 @@ const orderParam = (params.get('order') || '').trim();
 const payParam = (params.get('pay') || '').toLowerCase();
 let loaded = false;
 
-if (payParam === 'upi') {
+function showUpi(orderNumber, total) {
   const box = $('upiBox');
-  if (box) box.style.display = 'block';
+  if (!box) return;
+  box.style.display = 'block';
+  $('upiIdText').textContent = UPI_ID;
+  $('upiAmount').textContent = formatPrice(total);
+  const upiUri = 'upi://pay?pa=' + encodeURIComponent(UPI_ID) + '&pn=GIMPZ&am=' + encodeURIComponent(total) + '&cu=INR&tn=' + encodeURIComponent(orderNumber);
+  $('upiQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
+  $('upiRefBtn').addEventListener('click', function () {
+    const ref = ($('upiRefInput').value || '').trim();
+    if (!ref) { alert('Enter the UPI reference / UTR number first'); return; }
+    const subject = 'UPI payment for ' + orderNumber;
+    const body = 'Order: ' + orderNumber + '\nAmount: ₹' + total + '\nUPI ID: ' + UPI_ID + '\nReference / UTR: ' + ref;
+    window.location.href = 'mailto:thegimpzzstore@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
 }
 
 async function loadOrder() {
   if (loaded) return;
   const sub = $('osSub'), card = $('osDetailsCard'), itemsEl = $('osItems'), totalEl = $('osTotal');
   if (!orderParam) {
-    sub.innerHTML = 'Your order has been placed successfully. Sign in and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view the details.';
+    sub.innerHTML = 'Your order has been placed successfully. Sign in and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view details.';
     return;
   }
   loaded = true;
@@ -139,11 +178,11 @@ async function loadOrder() {
     const rows = await r.json();
     const order = Array.isArray(rows) && rows[0] ? rows[0] : null;
     if (!order) {
-      sub.innerHTML = 'Order <strong>' + esc(orderParam) + '</strong> has been placed. Sign in with the same account and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to see full details.';
+      sub.innerHTML = 'Order <strong>' + esc(orderParam) + '</strong> has been placed. Sign in and open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to see details.';
       return;
     }
     const cn = (order.customer_name || order.full_name || 'Customer').trim();
-    sub.innerHTML = 'Hi <strong>' + esc(cn) + '</strong>! Your order <span class="os-order-num">' + esc(order.order_number) + '</span> for <strong>' + formatPrice(order.total) + '</strong> has been placed successfully.';
+    sub.innerHTML = 'Hi <strong>' + esc(cn) + '</strong>! Your order <span class="os-order-num">' + esc(order.order_number) + '</span> for <strong>' + formatPrice(order.total) + '</strong> has been placed.';
     let items = [];
     try {
       const ir = await fetch(SB_URL + '/rest/v1/order_items?order_id=eq.' + encodeURIComponent(order.id) + '&order=id.asc', { headers: h });
@@ -167,9 +206,13 @@ async function loadOrder() {
     }
     totalEl.textContent = formatPrice(order.total);
     card.style.display = 'block';
+
+    if (payParam === 'upi' || (order.payment_method || '').toLowerCase() === 'upi') {
+      showUpi(order.order_number, order.total);
+    }
   } catch (err) {
     console.error('Order success load failed:', err);
-    sub.innerHTML = 'Order <strong>' + esc(orderParam) + '</strong> was placed successfully. Open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view details.';
+    sub.innerHTML = 'Order <strong>' + esc(orderParam) + '</strong> was placed. Open <a href="account.html" style="color:#2563eb;font-weight:700">My Orders</a> to view details.';
   }
 }
 
