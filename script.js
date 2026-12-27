@@ -13,13 +13,21 @@
   var COUPON_KEY = 'gimpz_coupon';
   var MAX_RECENT = 8;
 
-  var CACHE_KEY = 'gimpz_products_cache_v2';
+  var CACHE_KEY = 'gimpz_products_cache_v3';
   var CACHE_TTL = 30 * 60 * 1000;
   var PLACEHOLDER_IMG = 'assets/products/placeholder.svg';
 
+  // ⚠️ Edit these with your real business details
+  var BUSINESS = {
+    name: 'GIMPZ',
+    address: 'Patna, Bihar, India',
+    phone: '+91-XXXXXXXXXX',
+    gstin: '',
+    grievance: 'Anurag Kumar',
+    email: 'thegimpzzstore@gmail.com'
+  };
+
   var PRODUCTS = [];
-  var SAVED_ADDRESSES = [];
-  var ACTIVE_COUPON = null;
 
   /* ============ META / LEGAL / COOKIE / BREADCRUMB HELPERS ============ */
   function ensureMetaAndLinks() {
@@ -42,18 +50,58 @@
     try {
       var footer = document.querySelector('.site-footer');
       if (!footer) return;
-      if (footer.querySelector('a[href="privacy.html"]')) return;
       var grid = footer.querySelector('.footer-grid');
-      if (!grid) return;
-      var col = document.createElement('div');
-      col.className = 'footer-col';
-      col.innerHTML = '<h3>Legal</h3><ul>' +
-        '<li><a href="about.html">About Us</a></li>' +
-        '<li><a href="editorial-policy.html">Editorial Policy</a></li>' +
-        '<li><a href="privacy.html">Privacy Policy</a></li>' +
-        '<li><a href="terms.html">Terms of Service</a></li>' +
-      '</ul>';
-      grid.appendChild(col);
+
+      // 1. Legal column
+      if (grid && !footer.querySelector('a[href="privacy.html"]')) {
+        var col = document.createElement('div');
+        col.className = 'footer-col';
+        col.innerHTML = '<h3>Legal</h3><ul>' +
+          '<li><a href="about.html">About Us</a></li>' +
+          '<li><a href="editorial-policy.html">Editorial Policy</a></li>' +
+          '<li><a href="privacy.html">Privacy Policy</a></li>' +
+          '<li><a href="terms.html">Terms of Service</a></li>' +
+        '</ul>';
+        grid.appendChild(col);
+      }
+
+      // 2. Follow Us column
+      if (grid && !footer.querySelector('.social-row')) {
+        var follow = document.createElement('div');
+        follow.className = 'footer-col';
+        follow.innerHTML = '<h3>Follow Us</h3><div class="social-row">' +
+          '<a class="social-link" href="https://www.instagram.com/thegimpzz" target="_blank" rel="noopener" aria-label="Follow GIMPZ on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="sr-only">Follow GIMPZ on Instagram</span></a>' +
+          '<a class="social-link" href="https://x.com/TGimpzz49730" target="_blank" rel="noopener" aria-label="Follow GIMPZ on X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.5 8.5L23 22h-6.9l-5.4-6.6L4.5 22H1.4l8-9.1L1 2h7.1l4.9 6.1L18.9 2zm-1.1 18h1.9L7.3 4H5.3l12.5 16z"/></svg><span class="sr-only">Follow GIMPZ on X</span></a>' +
+          '<a class="social-link" href="https://www.linkedin.com/in/gimpz" target="_blank" rel="noopener" aria-label="GIMPZ on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.5 4.7 5.9V21h-4v-5.6c0-1.3 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21h-4z"/></svg><span class="sr-only">GIMPZ on LinkedIn</span></a>' +
+        '</div><p class="social-note">Follow us for updates and offers</p>';
+        grid.appendChild(follow);
+      }
+
+      // 3. Business line
+      var fb = footer.querySelector('.footer-bottom');
+      if (fb) {
+        var hasBiz = fb.querySelector('.gz-business-line') || /Business:\s*GIMPZ/i.test(fb.textContent || '');
+        if (!hasBiz) {
+          var p = document.createElement('p');
+          p.className = 'gz-business-line';
+          p.style.cssText = 'font-size:.74rem;color:#94a3b8;text-align:center;width:100%;margin-top:8px';
+          p.innerHTML = 'Business: ' + BUSINESS.name + ' · ' + BUSINESS.address + ' · Phone: ' + BUSINESS.phone +
+            (BUSINESS.gstin ? ' · GSTIN: ' + BUSINESS.gstin : '') +
+            ' · Grievance Officer: ' + BUSINESS.grievance + ' · ' +
+            '<a href="mailto:' + BUSINESS.email + '" style="color:#cbd5e1;text-decoration:underline">' + BUSINESS.email + '</a>';
+          fb.appendChild(p);
+        }
+      }
+
+      // 4. Newsletter block on every page
+      if (!footer.querySelector('.newsletter-block')) {
+        var nb = document.createElement('div');
+        nb.className = 'newsletter-block';
+        nb.innerHTML = '<div class="newsletter-inner"><div class="newsletter-copy"><h3>📬 Get exclusive deals</h3><p>Subscribe for offers, new arrivals, and sales — no spam, ever.</p></div><form class="newsletter-form" id="newsletterForm" novalidate><label for="newsletterEmail" class="sr-only">Email address</label><input type="email" id="newsletterEmail" placeholder="your@email.com" autocomplete="email" required><button type="submit" id="newsletterBtn">Subscribe</button><p class="newsletter-status" id="newsletterStatus" role="status"></p></form></div>';
+        var before = footer.querySelector('.footer-bottom');
+        if (before) footer.insertBefore(nb, before);
+        else footer.appendChild(nb);
+      }
     } catch (e) {}
   }
   function initCookieConsent() {
@@ -428,13 +476,25 @@
     if (s === 'price-asc') filtered.sort(function (a, b) { return a.price - b.price; });
     else if (s === 'price-desc') filtered.sort(function (a, b) { return b.price - a.price; });
     else if (s === 'rating') filtered.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
-    renderGrid(grid, filtered);
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="no-products">' +
+        (q ? 'No products match your search. <button type="button" id="clearSearchBtn" class="btn btn-outline btn-sm" style="margin-left:8px">Clear search</button>' : 'No products found.') +
+      '</div>';
+      var csb = document.getElementById('clearSearchBtn');
+      if (csb) csb.addEventListener('click', function () {
+        if (searchInput) searchInput.value = '';
+        applyFilters();
+      });
+    } else {
+      renderGrid(grid, filtered);
+    }
 
     var ce = $('productsCount');
     if (ce) {
       ce.textContent = filtered.length
         ? ('Showing ' + filtered.length + ' product' + (filtered.length === 1 ? '' : 's'))
-        : 'No products match your search';
+        : (q ? 'No products match your search' : 'No products found');
     }
 
     if (filtered.length) trackViewItemList(cat === 'all' ? 'All Products' : cat, filtered);
@@ -563,7 +623,7 @@
     if (wBtn) wBtn.addEventListener('click', function (e) { e.preventDefault(); toggleWishlist(p.id); });
 
     loadReviews(p.id);
-    setupReviewForm(p.id, p.name);
+    setupReviewForm(p.id);
     renderRelatedProducts(p);
     renderRecentlyViewed();
   }
@@ -593,7 +653,7 @@
                 '<span class="review-avg-count">' + rows.length + ' review' + (rows.length === 1 ? '' : 's') + '</span>' +
               '</div>';
           } else {
-            summary.innerHTML = '<span class="review-avg-count" style="color:#475569;">No reviews yet — be the first!</span>';
+            summary.innerHTML = '';
           }
         }
         if (!rows.length) {
@@ -602,12 +662,14 @@
         }
         var html = '';
         rows.forEach(function (r) {
-          var initial = (r.user_name || '?').charAt(0).toUpperCase();
+          var rawName = String(r.user_name || 'Customer');
+          var displayName = rawName.indexOf('@') !== -1 ? rawName.split('@')[0] : rawName;
+          var initial = (displayName.charAt(0) || '?').toUpperCase();
           html += '<div class="review-card">' +
             '<div class="review-head">' +
               '<div class="review-avatar" aria-hidden="true">' + initial + '</div>' +
               '<div class="review-meta">' +
-                '<strong>' + esc(r.user_name) + '</strong>' +
+                '<strong>' + esc(displayName) + '</strong>' +
                 '<div class="review-stars" aria-label="' + (Number(r.rating) || 0) + ' out of 5 stars">' + starHtml(r.rating) + '</div>' +
               '</div>' +
               '<div class="review-date">' + formatDateShort(r.created_at) + '</div>' +
@@ -687,7 +749,8 @@
       })
         .then(function (r) { return r.json(); })
         .then(function (rows) {
-          var name = (rows[0] && rows[0].full_name) || (user.email || 'Anonymous');
+          var fallback = user.email ? String(user.email).split('@')[0] : 'Customer';
+          var name = (rows[0] && rows[0].full_name) || fallback;
           return fetch(SUPABASE_URL + '/rest/v1/reviews', {
             method: 'POST',
             headers: {
@@ -878,7 +941,7 @@
     trackViewItemList('Related Products', related);
   }
 
-  /* ============ EXPORTS FOR LIST / ACCOUNT PAGES ============ */
+  /* ============ EXPORTS ============ */
   window.gimpzRenderGrid = renderGrid;
   window.gimpzFindProduct = function (id) {
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
@@ -977,158 +1040,4 @@
           applyFilters();
           var prodSection = document.getElementById('products');
           if (prodSection) {
-            prodSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-      });
-    } else if ($('productGrid')) {
-      // new-arrivals.html / best-sellers.html
-      fetchProducts();
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-
-  /* ============ IMAGE ZOOM ============ */
-  function openImageZoom(src) {
-    var existing = document.querySelector('.img-zoom-overlay');
-    if (existing) existing.remove();
-    var overlay = document.createElement('div');
-    overlay.className = 'img-zoom-overlay';
-    overlay.innerHTML =
-      '<button class="img-zoom-close" aria-label="Close ×"><span aria-hidden="true">×</span></button>' +
-      '<div class="img-zoom-hint">Pinch or scroll to zoom · Tap outside to close</div>' +
-      '<img src="' + src + '" class="img-zoom-img" alt="Zoomed product image">';
-    overlay.addEventListener('click', function (e) {
-      if (e.target === overlay || e.target.classList.contains('img-zoom-close') || e.target.closest('.img-zoom-close')) {
-        overlay.remove();
-        document.body.style.overflow = '';
-      }
-    });
-    document.addEventListener('keydown', function escHandler(e) {
-      if (e.key === 'Escape') {
-        overlay.remove();
-        document.body.style.overflow = '';
-        document.removeEventListener('keydown', escHandler);
-      }
-    });
-    document.body.appendChild(overlay);
-    document.body.style.overflow = 'hidden';
-  }
-  document.addEventListener('click', function (e) {
-    var img = e.target.closest('#pdMainImage');
-    if (img && img.src && img.src.indexOf('placeholder.svg') === -1) openImageZoom(img.src);
-  });
-
-  /* ============ PWA ============ */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    });
-  }
-  var deferredInstallPrompt = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    var btn = document.getElementById('pwaInstallBtn');
-    if (btn) btn.style.display = 'flex';
-  });
-  window.gimpzInstallApp = function () {
-    if (!deferredInstallPrompt) return false;
-    deferredInstallPrompt.prompt();
-    deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; });
-    return true;
-  };
-
-  /* ============ NEWSLETTER ============ */
-  (function () {
-    var form = $('newsletterForm');
-    if (!form) return;
-    var input = $('newsletterEmail');
-    var btn = $('newsletterBtn');
-    var status = $('newsletterStatus');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var email = (input.value || '').trim().toLowerCase();
-      status.textContent = '';
-      status.className = 'newsletter-status';
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        status.textContent = 'Please enter a valid email address';
-        status.className = 'newsletter-status err';
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = 'Subscribing...';
-      fetch(SUPABASE_URL + '/rest/v1/newsletter_subscribers', {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal,resolution=merge-duplicates'
-        },
-        body: JSON.stringify({ email: email, source: 'footer', unsubscribed: false })
-      })
-        .then(function (r) {
-          if (!r.ok) {
-            return r.text().then(function (txt) {
-              if (txt.indexOf('23505') !== -1 || txt.indexOf('duplicate') !== -1) return 'duplicate';
-              throw new Error('Subscribe failed');
-            });
-          }
-          return 'ok';
-        })
-        .then(function (result) {
-          status.textContent = result === 'duplicate' ? '✓ You\'re already subscribed!' : '✓ Subscribed! Check your inbox for offers.';
-          status.className = 'newsletter-status ok';
-          form.reset();
-          if (typeof window.gtag === 'function') {
-            window.gtag('event', 'newsletter_signup', { email_domain: email.split('@')[1] || '' });
-          }
-        })
-        .catch(function () {
-          status.textContent = 'Something went wrong. Try again.';
-          status.className = 'newsletter-status err';
-        })
-        .finally(function () {
-          btn.disabled = false;
-          btn.textContent = 'Subscribe';
-        });
-    });
-  })();
-
-  /* ============ HOVER PREFETCH ============ */
-  (function () {
-    var prefetched = {};
-    function prefetch(href) {
-      if (!href || prefetched[href]) return;
-      prefetched[href] = 1;
-      var link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.href = href;
-      document.head.appendChild(link);
-    }
-    function bind(el) {
-      if (el.dataset.pfBound) return;
-      el.dataset.pfBound = '1';
-      function go() { prefetch(el.getAttribute('href')); }
-      el.addEventListener('mouseenter', go, { passive: true });
-      el.addEventListener('touchstart', go, { passive: true });
-      el.addEventListener('focus', go, { passive: true });
-    }
-    function scan() {
-      document.querySelectorAll(
-        'a[href^="product.html?id="], a[href="cart.html"], a[href="account.html"], a[href="login.html"]'
-      ).forEach(bind);
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', scan);
-    } else {
-      scan();
-    }
-    var mo = new MutationObserver(scan);
-    mo.observe(document.body, { childList: true, subtree: true });
-  })();
-
-})();
+            prodSection.scrollIntoView
