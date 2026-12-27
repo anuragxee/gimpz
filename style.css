@@ -644,3 +644,26 @@ p a,li a,.info-section a,.auth-note a,.footer-desc a,.footer-bottom a,.contact-c
 #products {
   scroll-margin-top: 140px;
 }
+/* Scroll offset for sticky header + category nav */
+#products { scroll-margin-top: 140px; }
+
+/* Search dropdown z-index fix */
+.header-search { position: relative; z-index: 60; }
+.search-suggestions { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 12px 28px rgba(15,23,42,.12); z-index: 70; max-height: 360px; overflow: auto; }
+
+/* Cart brand spacing */
+.cart-item-info small { display: block; margin-bottom: 8px; }
+
+/* Cookie banner body padding */
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden; }
+  body.gimpz-cookie-open { padding-bottom: 150px; }
+  .checkout-layout, .admin-card, .cart-item, .coupon-block, .summary-row { max-width: 100%; }
+  .cart-item-info strong { white-space: normal; overflow-wrap: anywhere; }
+  .saved-addr-grid { grid-template-columns: 1fr; }
+}
+
+/* Topbar text not cut off behind Track Order */
+.topbar-inner { gap: 16px; }
+.topbar-marquee { flex: 1 1 auto; min-width: 0; }
+.topbar-links { padding-left: 12px; background: var(--navy); position: relative; z-index: 2; }
