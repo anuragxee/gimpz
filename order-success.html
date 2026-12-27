@@ -7,6 +7,16 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Order Placed — GIMPZ</title>
 <meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GIMPZ">
+<meta property="og:title" content="Order Placed — GIMPZ">
+<meta property="og:description" content="Thank you for shopping with GIMPZ.">
+<meta property="og:url" content="https://anuragxee.github.io/gimpz/order-success.html">
+<meta property="og:image" content="https://anuragxee.github.io/gimpz/assets/og-image.png">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Order Placed — GIMPZ">
+<meta name="twitter:image" content="https://anuragxee.github.io/gimpz/assets/og-image.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,11 +33,11 @@
 .upi-box h2{margin:0 0 8px;font-size:1rem;color:#7c2d12}
 .upi-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
 .upi-qr{background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:10px;display:grid;place-items:center}
-.upi-qr img{width:200px;height:200px;display:block}
+.upi-qr img{width:220px;height:220px;display:block;max-width:100%;object-fit:contain}
 .upi-details{flex:1;min-width:220px}
 .upi-details p{margin:0 0 8px;font-size:.9rem;color:#475569}
 .upi-amount{font-weight:800;font-size:1.15rem;color:#0a2540}
-.upi-id{font-family:monospace;font-weight:700;background:#fff;border:1px solid #fed7aa;border-radius:6px;padding:2px 8px}
+.upi-id{font-family:monospace;font-weight:700;background:#fff;border:1px solid #fed7aa;border-radius:6px;padding:2px 8px;display:inline-block}
 .upi-ref-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .upi-ref-row input{flex:1;min-width:180px;padding:10px 12px;border:1px solid #fed7aa;border-radius:8px;font-family:inherit}
 @media(max-width:560px){.upi-row{flex-direction:column;align-items:center;text-align:center}.upi-details{min-width:0}}
@@ -46,15 +56,18 @@
   <div id="upiBox" class="upi-box" style="display:none">
     <h2>Complete your UPI payment</h2>
     <div class="upi-row">
-      <div class="upi-qr"><img id="upiQrImg" alt="UPI payment QR code" width="200" height="200"></div>
+      <div class="upi-qr"><img id="upiQrImg" alt="UPI payment QR code" width="220" height="220"></div>
       <div class="upi-details">
         <p>Scan the QR or pay to:</p>
-        <p class="upi-id" id="upiIdText">—</p>
+        <p style="margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="upi-id" id="upiIdText">—</span>
+          <button type="button" class="btn btn-outline btn-sm" id="upiCopyBtn" style="padding:6px 12px;font-size:.78rem;">Copy UPI ID</button>
+        </p>
         <p>Amount: <span class="upi-amount" id="upiAmount">₹0</span></p>
-        <p style="font-size:.8rem;color:#64748b">After paying, enter the UPI reference / UTR number and tap Email reference.</p>
+        <p style="font-size:.8rem;color:#64748b">After paying, enter the UPI reference / UTR number and tap Submit reference.</p>
         <div class="upi-ref-row">
           <input type="text" id="upiRefInput" placeholder="UPI reference / UTR number" aria-label="UPI reference number">
-          <button type="button" class="btn btn-primary" id="upiRefBtn">Email reference</button>
+          <button type="button" class="btn btn-primary" id="upiRefBtn">Submit reference</button>
         </div>
         <p style="font-size:.8rem;color:#64748b;margin-top:8px">We dispatch within 24 hours of payment confirmation.</p>
       </div>
@@ -85,11 +98,15 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand"><div class="logo"><span class="logo-mark">G</span><span class="logo-text">GIMPZ</span></div><p class="footer-desc">Everything You Need, One Store. Quality products, honest prices, fast delivery.</p></div>
-    <div class="footer-col"><h3>Legal</h3><ul><li><a href="about.html">About Us</a></li><li><a href="editorial-policy.html">Editorial Policy</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div>
+    <div class="footer-col"><h3>Shop</h3><ul><li><a href="index.html#products">All Products</a></li><li><a href="index.html#categories">Categories</a></li><li><a href="new-arrivals.html">New Arrivals</a></li><li><a href="best-sellers.html">Best Sellers</a></li></ul></div>
     <div class="footer-col"><h3>Help</h3><ul><li><a href="track-order.html">Track Order</a></li><li><a href="shipping.html">Shipping Info</a></li><li><a href="returns.html">Returns</a></li><li><a href="contact.html">Contact Us</a></li></ul></div>
+    <div class="footer-col"><h3>Legal</h3><ul><li><a href="about.html">About Us</a></li><li><a href="editorial-policy.html">Editorial Policy</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul></div>
+    <div class="footer-col"><h3>Follow Us</h3><div class="social-row"><a class="social-link" href="https://www.instagram.com/thegimpzz" target="_blank" rel="noopener" aria-label="Follow GIMPZ on Instagram" title="Follow GIMPZ on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="sr-only">Follow GIMPZ on Instagram</span></a><a class="social-link" href="https://x.com/TGimpzz49730" target="_blank" rel="noopener" aria-label="Follow GIMPZ on X" title="Follow GIMPZ on X"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.5 8.5L23 22h-6.9l-5.4-6.6L4.5 22H1.4l8-9.1L1 2h7.1l4.9 6.1L18.9 2zm-1.1 18h1.9L7.3 4H5.3l12.5 16z"/></svg><span class="sr-only">Follow GIMPZ on X</span></a><a class="social-link" href="https://www.linkedin.com/in/gimpz" target="_blank" rel="noopener" aria-label="GIMPZ on LinkedIn" title="GIMPZ on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.5 4.7 5.9V21h-4v-5.6c0-1.3 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21h-4z"/></svg><span class="sr-only">GIMPZ on LinkedIn</span></a></div><p class="social-note">Follow us for updates and offers</p></div>
   </div>
+  <div class="newsletter-block"><div class="newsletter-inner"><div class="newsletter-copy"><h3>📬 Get exclusive deals</h3><p>Subscribe for offers, new arrivals, and sales — no spam, ever.</p></div><form class="newsletter-form" id="newsletterForm" novalidate><label for="newsletterEmail" class="sr-only">Email address</label><input type="email" id="newsletterEmail" placeholder="your@email.com" autocomplete="email" required><button type="submit" id="newsletterBtn">Subscribe</button><p class="newsletter-status" id="newsletterStatus" role="status"></p></form></div></div>
   <div class="container footer-bottom">
     <p>&copy; <span id="year">2026</span> GIMPZ. All rights reserved.</p>
+    <p style="font-size:.74rem;color:#94a3b8;text-align:center;width:100%;margin-top:8px">Business: GIMPZ · Patna, Bihar, India · Grievance Officer: Anurag Kumar · <a href="mailto:thegimpzzstore@gmail.com" style="color:#cbd5e1;text-decoration:underline">thegimpzzstore@gmail.com</a></p>
   </div>
 </footer>
 
@@ -108,9 +125,6 @@ const firebaseConfig = {
   appId: "1:649554643950:web:1910aed72714347c7e9cff",
   measurementId: "G-JSHQ0GHMHV"
 };
-
-// ⚠️ REPLACE THIS WITH YOUR REAL UPI ID before committing
-const UPI_ID = 'thegimpzzstore@upi';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -139,26 +153,102 @@ async function getSupabaseHeaders() {
   return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' };
 }
 
+async function fetchUpiSettings() {
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/site_settings?select=upi_id,qr_image_url&id=eq.1&limit=1', {
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Accept': 'application/json' }
+    });
+    if (!r.ok) return null;
+    const rows = await r.json();
+    return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+  } catch (e) {
+    console.error('[GIMPZ order-success] settings fetch failed:', e);
+    return null;
+  }
+}
+
 const params = new URLSearchParams(window.location.search);
 const orderParam = (params.get('order') || '').trim();
 const payParam = (params.get('pay') || '').toLowerCase();
 let loaded = false;
 
-function showUpi(orderNumber, total) {
+function showUpi(orderNumber, total, settings) {
   const box = $('upiBox');
   if (!box) return;
   box.style.display = 'block';
-  $('upiIdText').textContent = UPI_ID;
+
+  const upiId = settings && settings.upi_id ? String(settings.upi_id).trim() : '';
+  const qrImageUrl = settings && settings.qr_image_url ? String(settings.qr_image_url).trim() : '';
+
+  if (!upiId && !qrImageUrl) {
+    const row = box.querySelector('.upi-row');
+    if (row) {
+      row.innerHTML = '<div style="flex:1;text-align:center;padding:20px;">' +
+        '<p style="font-size:1rem;font-weight:700;color:#7c2d12;margin:0 0 8px;">UPI payment is not configured</p>' +
+        '<p style="font-size:.9rem;color:#475569;margin:0 0 8px;">Amount payable: <strong>' + formatPrice(total) + '</strong></p>' +
+        '<p style="font-size:.88rem;color:#475569;margin:0;">Email <a href="mailto:thegimpzzstore@gmail.com?subject=UPI%20payment%20for%20' + encodeURIComponent(orderNumber) + '" style="color:#2563eb;text-decoration:underline;">thegimpzzstore@gmail.com</a> with order <strong>' + esc(orderNumber) + '</strong> and we\'ll send payment instructions.</p>' +
+      '</div>';
+    }
+    return;
+  }
+
+  $('upiIdText').textContent = upiId || '(see QR)';
   $('upiAmount').textContent = formatPrice(total);
-  const upiUri = 'upi://pay?pa=' + encodeURIComponent(UPI_ID) + '&pn=GIMPZ&am=' + encodeURIComponent(total) + '&cu=INR&tn=' + encodeURIComponent(orderNumber);
-  $('upiQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
-  $('upiRefBtn').addEventListener('click', function () {
-    const ref = ($('upiRefInput').value || '').trim();
-    if (!ref) { alert('Enter the UPI reference / UTR number first'); return; }
-    const subject = 'UPI payment for ' + orderNumber;
-    const body = 'Order: ' + orderNumber + '\nAmount: ₹' + total + '\nUPI ID: ' + UPI_ID + '\nReference / UTR: ' + ref;
-    window.location.href = 'mailto:thegimpzzstore@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  });
+
+  let qrSrc;
+  if (qrImageUrl) {
+    qrSrc = qrImageUrl;
+  } else {
+    const upiUri = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=GIMPZ&am=' + encodeURIComponent(total) + '&cu=INR&tn=' + encodeURIComponent(orderNumber);
+    qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiUri);
+  }
+  const qrImg = $('upiQrImg');
+  if (qrImg) {
+    qrImg.src = qrSrc;
+    qrImg.style.width = '220px';
+    qrImg.style.height = '220px';
+    qrImg.addEventListener('error', function () {
+      const wrap = qrImg.parentElement;
+      if (wrap) wrap.innerHTML = '<p style="font-size:.82rem;color:#dc2626;padding:16px;text-align:center;margin:0;">Could not load QR image. Pay directly to UPI ID above.</p>';
+    });
+  }
+
+  const copyBtn = $('upiCopyBtn');
+  if (copyBtn) {
+    if (!upiId) { copyBtn.style.display = 'none'; }
+    else {
+      copyBtn.addEventListener('click', function () {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(upiId).then(function () {
+              copyBtn.textContent = '✓ Copied';
+              setTimeout(function () { copyBtn.textContent = 'Copy UPI ID'; }, 1800);
+            });
+          } else {
+            const tmp = document.createElement('textarea');
+            tmp.value = upiId;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            copyBtn.textContent = '✓ Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy UPI ID'; }, 1800);
+          }
+        } catch (e) { alert('Could not copy. UPI ID: ' + upiId); }
+      });
+    }
+  }
+
+  const refBtn = $('upiRefBtn');
+  if (refBtn) {
+    refBtn.addEventListener('click', function () {
+      const ref = ($('upiRefInput').value || '').trim();
+      if (!ref) { alert('Enter the UPI reference / UTR number first'); return; }
+      const subject = 'UPI payment for ' + orderNumber;
+      const body = 'Order: ' + orderNumber + '\nAmount: ₹' + total + '\nUPI ID: ' + (upiId || '(via QR)') + '\nReference / UTR: ' + ref;
+      window.location.href = 'mailto:thegimpzzstore@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+  }
 }
 
 async function loadOrder() {
@@ -207,7 +297,8 @@ async function loadOrder() {
     card.style.display = 'block';
 
     if (payParam === 'upi' || (order.payment_method || '').toLowerCase() === 'upi') {
-      showUpi(order.order_number, order.total);
+      const settings = await fetchUpiSettings();
+      showUpi(order.order_number, order.total, settings);
     }
   } catch (err) {
     console.error('Order success load failed:', err);
